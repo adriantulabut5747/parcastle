@@ -1,0 +1,2 @@
+// node tools/stack.mjs out.jpg a.jpg b.jpg ...   pictures one above the other
+import { createCanvas, loadImage } from '@napi-rs/canvas'; import fs from 'fs'; const [, , out, ...f] = process.argv; const im = await Promise.all(f.map((x) => loadImage(fs.readFileSync(x)))); const w = Math.max(...im.map((i) => i.width)), h = im.reduce((a, i) => a + i.height, 0); const c = createCanvas(w, h), g = c.getContext('2d'); let y = 0; for (const i of im) { g.drawImage(i, 0, y); y += i.height; } fs.writeFileSync(out, c.toBuffer('image/jpeg', 88));
