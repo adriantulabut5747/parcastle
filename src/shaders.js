@@ -102,7 +102,7 @@ void main(){
   al = mix(al, vec3(.006, .007, .012) + al * .05, vFx.z); rough = mix(rough, .22, vFx.z * .8); metal *= 1. - vFx.z; al = mix(al, vec3(.55, .72, .85), vFx.w * .6);
 #endif
   float sss = vL < 1.5 && vL > .5 ? .35 : (vL > 17.5 && vL < 20.5) || vL > 33.5 ? .5 : 0.; float g; float sh = shadowAt(vW, normalize(vN)); vec3 c = surface(al, n, v, vW, rough, metal, ao, sss, sh, g);
-  c += al * vGlow * 7.; float gl = clamp(vGlow * 1.1 + g * .55, 0., 1.);
+  c = mix(c, al * 2.1, min(vGlow * 1.2, 1.)); float gl = clamp(vGlow * 1.1 + g * .55, 0., 1.);
 #ifdef SKIN
   if (vFx.y > 0.) { float e = smoothstep(.12, 0., grain - vFx.y * 1.08); c = mix(c, vFx.z > .5 ? vec3(.0) : vec3(1.6, .7, .22), e * .85); gl = max(gl, e * .5 * (1. - vFx.z)); }
   c = mix(c, vec3(1.5, 1.35, 1.15), vFx.x * .6);
