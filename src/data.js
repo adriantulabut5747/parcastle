@@ -1,0 +1,102 @@
+// Every number in the game. Lengths are road units (a grown man is about 1.2), times are seconds. Where the scale comes from: docs/research.md.
+const T = (o) => o;
+// ---------------------------------------------------------------- towers. lv[0..2] are the three levels, then two final forms (a, b)
+export const TOWERS = {
+  net: T({ name: 'Net Post', who: "Ken's boys", role: 'Slows groups, pulls flyers down', air: 1, kind: 'net', dmgType: 'phys',
+    lv: [{ cost: 70, dmg: [5, 8], cd: 1.35, r: 5.2, slow: .3, slowT: 1.6, area: .8, down: 1.6 }, { cost: 100, dmg: [11, 16], cd: 1.25, r: 5.6, slow: .36, slowT: 1.8, area: .95, down: 2 }, { cost: 150, dmg: [19, 28], cd: 1.15, r: 6.0, slow: .42, slowT: 2, area: 1.1, down: 2.4 }],
+    a: { id: 'rockslide', name: 'Rockslide', role: 'Boulders roll down the road', cost: 230, dmg: [24, 36], cd: 1.25, r: 6.2, slow: .42, slowT: 2, area: 1.1, down: 2.4, slideCd: 8, slideN: 2, slideDmg: [70, 105], sk: [{ id: 'more', name: 'Fuller Crib', text: 'One more boulder each time', cost: [150, 150], max: 2 }, { id: 'heavy', name: 'Heavier Stone', text: 'Boulders hit 35% harder and stun', cost: [160, 160], max: 2 }] },
+    b: { id: 'bearnet', name: 'Bear Net', role: 'Holds the strongest enemy', cost: 230, dmg: [28, 40], cd: 1.1, r: 6.4, slow: .46, slowT: 2.2, area: 1.2, down: 3, holdCd: 8, holdT: 3, holdDps: 34, sk: [{ id: 'barb', name: 'Barbed Cord', text: 'The held enemy bleeds 24 more a second', cost: [150, 150], max: 2 }, { id: 'wide', name: 'Second Net', text: 'Also holds the next strongest', cost: [220], max: 1 }] } }),
+  trap: T({ name: 'Trapper Camp', who: 'Emman', role: 'Lays jaw traps on the road', air: 0, kind: 'trap', dmgType: 'phys',
+    lv: [{ cost: 90, dmg: [38, 52], cd: 4.2, r: 4.6, n: 3, hold: .8 }, { cost: 130, dmg: [70, 95], cd: 3.8, r: 4.9, n: 4, hold: 1 }, { cost: 190, dmg: [115, 155], cd: 3.4, r: 5.2, n: 5, hold: 1.2 }],
+    a: { id: 'bearden', name: 'Bear Den', role: 'A bear charges down the road', cost: 280, dmg: [130, 170], cd: 3.4, r: 5.4, n: 5, hold: 1.2, bearCd: 13, bearDmg: [110, 150], bearRun: 13, sk: [{ id: 'old', name: 'Old Scar', text: 'The bear hits 40% harder', cost: [170, 170], max: 2 }, { id: 'far', name: 'Long Chain', text: 'She runs further and comes sooner', cost: [180], max: 1 }] },
+    b: { id: 'snare', name: 'Snare Line', role: 'Ropes across the road trip everyone', cost: 250, dmg: [120, 160], cd: 3.4, r: 5.4, n: 4, hold: 1.2, lineCd: 6, lineT: 5, lineDmg: 26, lineHold: 1.1, sk: [{ id: 'whip', name: 'Whip Trees', text: 'Small ones are thrown back down the road', cost: [180], max: 1 }, { id: 'wire', name: 'Waxed Cord', text: 'Lines hurt 60% more and last longer', cost: [140, 140], max: 2 }] } }),
+  bar: T({ name: 'Barracks', who: 'Parcademy soldiers', role: 'Three soldiers block the road', air: 0, kind: 'bar', dmgType: 'phys',
+    lv: [{ cost: 70, dmg: [3, 5], cd: 1.1, r: 4.6, hp: 55, arm: 0, back: 10 }, { cost: 110, dmg: [6, 10], cd: 1.05, r: 4.8, hp: 95, arm: .15, back: 10 }, { cost: 160, dmg: [11, 16], cd: 1, r: 5, hp: 150, arm: .3, back: 9 }],
+    a: { id: 'shield', name: 'Shield Wall', role: 'Locked shields that will not move', cost: 230, dmg: [14, 21], cd: 1.05, r: 5.2, hp: 260, arm: .5, back: 9, sk: [{ id: 'bash', name: 'Shield Bash', text: 'Blows can stun for a second', cost: [130, 130], max: 2 }, { id: 'lock', name: 'Locked Rim', text: 'Side by side they take a third less', cost: [180], max: 1 }] },
+    b: { id: 'fans', name: 'Fan Girls', role: 'Steel fans that fly out and come back', cost: 230, dmg: [15, 24], cd: 1, r: 5.6, hp: 170, arm: .15, back: 8, fanR: 4.2, fanCd: 1.9, fanDmg: [20, 30], air: 1, sk: [{ id: 'twin', name: 'Twin Fans', text: 'Fans cut deeper on both passes', cost: [150, 150], max: 2 }, { id: 'petal', name: 'Petal Step', text: 'They slip four blows in ten', cost: [170], max: 1 }] } }),
+  moss: T({ name: 'Moss Shrine', who: 'Bourbon', role: 'Boulders that burst on groups', air: 0, kind: 'moss', dmgType: 'phys',
+    lv: [{ cost: 125, dmg: [14, 24], cd: 2.9, r: 5.6, area: 1.35 }, { cost: 200, dmg: [32, 52], cd: 2.8, r: 6, area: 1.45 }, { cost: 300, dmg: [55, 88], cd: 2.7, r: 6.4, area: 1.6 }],
+    a: { id: 'little', name: 'Little Ones', role: 'Baby mossbacks roll into the crowd', cost: 375, dmg: [70, 110], cd: 2.7, r: 6.6, area: 1.65, babyCd: 6, babyN: 2, babyDmg: [60, 85], sk: [{ id: 'third', name: 'Another One', text: 'One more little one each time', cost: [220, 220], max: 2 }, { id: 'head', name: 'Hard Heads', text: 'Whoever they hit is dazed for longer', cost: [180], max: 1 }] },
+    b: { id: 'roots', name: 'Root Hands', role: 'Hands of root hold them where they stand', cost: 350, dmg: [65, 100], cd: 2.7, r: 6.6, area: 1.6, rootCd: 6.5, rootN: 4, rootT: 1.9, rootDps: 26, sk: [{ id: 'deep', name: 'Deeper Roots', text: 'Two more are held each time', cost: [190, 190], max: 2 }, { id: 'thorn', name: 'Thorns', text: 'Held ones bleed twice as fast', cost: [200], max: 1 }] } }),
+  cog: T({ name: 'Cog Tower', who: 'William', role: 'Cogs that bounce from one to the next', air: 1, kind: 'cog', dmgType: 'phys',
+    lv: [{ cost: 90, dmg: [9, 13], cd: 1.55, r: 5.4, n: 2 }, { cost: 140, dmg: [18, 26], cd: 1.45, r: 5.8, n: 3 }, { cost: 210, dmg: [31, 44], cd: 1.35, r: 6.2, n: 4 }],
+    a: { id: 'coil', name: 'Storm Coil', role: 'Lightning that jumps along the line', cost: 330, dmg: [52, 82], cd: 1.9, r: 6.4, n: 5, dmgType: 'storm', sk: [{ id: 'over', name: 'Overcharge', text: 'Every fourth bolt is double and stuns', cost: [200], max: 1 }, { id: 'reach', name: 'Longer Arc', text: 'Two more enemies in the chain', cost: [170, 170], max: 2 }] },
+    b: { id: 'kennel', name: 'The Kennel', role: 'Hounds that hunt down the road', cost: 290, dmg: [40, 56], cd: 1.35, r: 6.2, n: 4, dogs: 3, dogHp: 170, dogDmg: [18, 28], dogCd: .8, dogR: 7.5, back: 9, sk: [{ id: 'pack', name: 'Fourth Hound', text: 'One more in the pack', cost: [200], max: 1 }, { id: 'jaw', name: 'Steel Collar', text: 'Hounds bite harder and last longer', cost: [150, 150], max: 2 }] } }),
+  ink: T({ name: 'Ink Lantern', who: 'Calli', role: 'Magic that armour cannot stop', air: 1, kind: 'ink', dmgType: 'magic',
+    lv: [{ cost: 100, dmg: [11, 19], cd: 1.6, r: 5.2 }, { cost: 160, dmg: [27, 45], cd: 1.55, r: 5.6 }, { cost: 240, dmg: [48, 78], cd: 1.5, r: 6 }],
+    a: { id: 'grim', name: 'Grimoire', role: 'The fallen rise as ink and fight for you', cost: 310, dmg: [66, 108], cd: 1.45, r: 6.4, rise: .45, riseHp: .5, riseT: 16, riseMax: 4, sk: [{ id: 'deep', name: 'Deeper Ink', text: 'They rise more often and stronger', cost: [190, 190], max: 2 }, { id: 'curse', name: 'Black Verse', text: 'Bolts strip a third of magic resistance', cost: [180], max: 1 }] },
+    b: { id: 'crow', name: 'Crow Roost', role: 'Crows that hunt flyers', cost: 290, dmg: [58, 92], cd: 1.45, r: 6.4, crows: 3, crowDmg: [34, 50], crowCd: 1.3, crowR: 8, sk: [{ id: 'murder', name: 'More Crows', text: 'One more crow', cost: [170, 170], max: 2 }, { id: 'blind', name: 'At the Eyes', text: 'Pecked ones miss half their blows', cost: [160], max: 1 }] } }),
+};
+export const TOWER_ORDER = ['bar', 'net', 'ink', 'trap', 'cog', 'moss'];
+// ---------------------------------------------------------------- enemies
+const E = (name, hp, sp, dmg, cd, gold, o = {}) => ({ name, hp, sp, dmg, cd, gold, arm: 0, mr: 0, lives: 1, r: .32, ...o });
+export const ENEMIES = {
+  runner: E('Masked Runner', 30, 1.85, [2, 4], .9, 4, { text: 'Quick and thin. Many at once.' }),
+  sword: E('Masked Swordsman', 95, 1.25, [6, 10], 1.1, 9, { smoke: 1, text: 'The first blow finds only smoke.' }),
+  trapper: E('Night Trapper', 130, 1.1, [6, 10], 1.2, 13, { snare: 6, snareR: 3.2, text: 'Throws a snare on one of your soldiers.' }),
+  kennel: E('Kennelman', 190, 1.0, [8, 14], 1.2, 17, { dogs: 2, text: 'Lets two hounds off the lead when he is hurt or stopped.' }),
+  hound: E('Hound', 48, 2.35, [4, 7], .7, 4, { r: .3, text: 'Faster than anyone on two legs.' }),
+  monkey: E('Coin Monkey', 75, 2.0, [1, 3], 1, 12, { steal: 45, hop: 1, lives: 0, r: .26, text: 'Climbs over soldiers, takes gold at the gate and runs back with it. Catch it to get it back.' }),
+  croc: E('Marsh Croc', 330, .95, [22, 34], 1.5, 24, { arm: .4, swim: 1, r: .5, text: 'Goes under where the road is wet. Nothing can touch it there.' }),
+  swift: E('Swiftlet', 42, 2.1, [0, 0], 1, 5, { fly: 1, r: .28, text: 'Flies past every soldier.' }),
+  moth: E('Dust Moth', 130, 1.0, [0, 0], 1, 14, { fly: 1, mr: .3, dust: 2.6, r: .4, text: 'Its dust halves the pace of towers it passes.' }),
+  goat: E('Mountain Goat', 165, 1.5, [9, 14], 1.1, 14, { charge: 1, r: .42, text: 'Charges straight through the first soldiers it meets.' }),
+  shield: E('Shield Man', 270, .9, [9, 14], 1.3, 20, { arm: .65, cover: 1.6, text: 'Heavy shield. Those close behind him are covered too.' }),
+  lantern: E('Lantern Bearer', 145, 1.05, [4, 7], 1.3, 17, { mr: .5, heal: 14, healCd: 2.4, healR: 2.6, text: 'His light heals everyone near him.' }),
+  brute: E('Iron Brute', 950, .62, [40, 65], 1.8, 60, { arm: .5, lives: 3, sweep: .9, r: .55, text: 'Slow, plated, and he hits everyone in front of him.' }),
+  sapper: E('Powder Man', 150, 1.3, [4, 8], 1.2, 18, { keg: 1, kegR: 2.9, kegT: 5, text: 'Rolls a powder keg at one tower and puts it out for a while.' }),
+  drummer: E('War Drummer', 200, 1.0, [4, 8], 1.3, 18, { haste: .4, hasteR: 3, text: 'Everyone near his drum walks faster.' }),
+  toad: E('Mudback Toad', 460, 1.0, [14, 22], 1.6, 30, { mr: .2, gulp: 1, r: .5, text: 'Swallows a soldier whole, then sits to digest.' }),
+  miner: E('Tunnel Miner', 230, 1.05, [10, 16], 1.2, 18, { dig: 1, arm: .2, text: 'Digs under the first soldiers who stop him.' }),
+  blot: E('Ink Blot', 210, .95, [7, 12], 1.2, 9, { mr: .75, split: 'blotlet', r: .42, text: 'Drinks magic. Cut it and there are two.' }),
+  blotlet: E('Ink Drop', 60, 1.35, [3, 6], 1, 4, { mr: .75, r: .26, text: 'Half of something worse.' }),
+  // bosses
+  juno: E('Big Juno', 3400, .5, [55, 85], 1.7, 300, { boss: 1, arm: .2, lives: 20, r: .7, title: 'The Doorman', text: 'Throws soldiers aside and lobs powder jars. Walls of men do not stop him: hurt him from afar.' }),
+  snapper: E('Old Snapper', 6200, .42, [80, 120], 2.2, 400, { boss: 1, arm: .55, lives: 20, r: 1.3, unblock: 1, title: 'The Hill That Woke', text: 'Goes into his shell when hurt, and nothing gets through it. Hit him while his neck is out.' }),
+  otto: E('Otto', 7600, .5, [90, 130], 2, 450, { boss: 1, arm: .4, lives: 20, r: .8, title: 'The Foreman', text: 'His hammer puts out towers. Tap a broken tower to get it going again.' }),
+  vesper: E('Vesper', 6400, .5, [0, 0], 1, 450, { boss: 1, fly: 1, mr: .35, lives: 20, r: .8, title: 'The Moth Queen', text: 'She puts out the lamps, and towers in the dark see half as far. Tap a lamp to light it.' }),
+  boiler: E('The Boiler', 11500, .42, [110, 150], 2.2, 600, { boss: 1, arm: .6, lives: 20, r: 1.1, unblock: 1, title: 'Gone Wild', text: 'Its steam scalds everyone near. When it overheats it stands still with its plates open: that is your moment.' }),
+};
+// ---------------------------------------------------------------- heroes
+const H = (name, title, hp, dmg, cd, r, sp, o) => ({ name, title, hp, dmg, cd, r, sp, arm: 0, back: 18, dmgType: 'phys', ...o });
+export const HEROES = {
+  sniper: H('Sniper', 'Long black crossbow', 190, [22, 34], 1.15, 6.2, 1.9, { air: 1, look: 'Cold and far away', s1: { id: 'long', name: 'Long Shot', cd: 17, text: 'One bolt goes through everyone on the road ahead of him.' }, s2: { id: 'rico', name: 'Ricochet Bolt', cd: 9, text: 'A heavy bolt that jumps to four more.' } }),
+  ken: H('Ken', 'The Trapper', 300, [16, 24], 1.0, 3.6, 2.1, { arm: .1, air: 1, look: 'Rope, net and patience', s1: { id: 'net', name: 'Snare Net', cd: 14, text: 'Holds a whole group where it stands.' }, s2: { id: 'slide', name: 'Rockslide', cd: 16, text: 'Pulls a line and rocks come down the road.' } }),
+  emman: H('Emman', 'The Poacher', 390, [26, 40], 1.35, .9, 1.9, { arm: .2, look: 'A bear on his back, an axe in his hands', s1: { id: 'btrap', name: 'Bear Trap', cd: 7, text: 'Up to three wait on the road until someone steps in.' }, s2: { id: 'bear', name: 'Loose the Bear', cd: 20, text: 'She charges down the road and stands to fight.' } }),
+  bourbon: H('Bourbon', 'The Hermit', 430, [20, 32], 1.5, 1.0, 1.55, { arm: .3, look: 'Old as the hill, twice as stubborn', s1: { id: 'wall', name: 'Earth Wall', cd: 18, text: 'Closes the road until they break it.' }, s2: { id: 'spike', name: 'Stone Spikes', cd: 11, text: 'A row of stone comes up under them.' } }),
+  harry: H('Harry', 'The Angler', 320, [18, 28], 1.2, 3.0, 1.85, { arm: .1, look: 'Yellow oilskin, one lamp, no small talk', s1: { id: 'reel', name: 'Reel In', cd: 13, text: 'Hooks the front runner and drags them all the way back.' }, s2: { id: 'flood', name: 'Flood Tide', cd: 16, text: 'Cold water runs up the road and sweeps them back.' } }),
+  shade: H('Shade', 'The Iron Crow', 250, [24, 38], .95, .9, 2.3, { arm: .1, look: 'You see the mask last', s1: { id: 'vanish', name: 'Vanish', cd: 16, text: 'Unseen, then one huge strike on the strongest enemy.' }, s2: { id: 'crows', name: 'Murder of Crows', cd: 13, text: 'Crows blind and tear at everyone round her.' } }),
+  william: H('William', 'The Mechanic', 280, [15, 22], 1.0, 3.2, 1.9, { arm: .1, look: 'Greg does the running', s1: { id: 'dog', name: 'Good Dog', cd: 14, text: 'Greg chases runners and holds them.' }, s2: { id: 'over', name: 'Overclock', cd: 15, text: 'The nearest tower works nearly twice as fast.' } }),
+  mae: H('Mae', 'The Canopy', 290, [20, 30], .85, .95, 2.3, { arm: .1, look: 'Light feet, sharp edges', s1: { id: 'canopy', name: 'Canopy Step', cd: 13, aim: 1, text: 'Her umbrella takes her anywhere and lands spinning.' }, s2: { id: 'parasol', name: 'Parasol Throw', cd: 10, text: 'It flies out along the road and comes back.' } }),
+  kalpe: H('Kalpe', 'The Ninja', 270, [28, 42], .9, .95, 2.4, { arm: .1, look: 'One cut, already made', s1: { id: 'smoke', name: 'Smoke Step', cd: 13, text: 'A log takes the hit and he cuts down the whole line.' }, s2: { id: 'caltrop', name: 'Caltrops', cd: 12, text: 'Spikes across the road: slow and sore.' } }),
+  calli: H('Calli', 'The Dusk', 230, [24, 38], 1.25, 4.6, 1.9, { air: 1, dmgType: 'magic', look: 'Writes, and it happens', s1: { id: 'tide', name: 'Ink Tide', cd: 17, text: 'Floods the road. They slow down and hit weaker.' }, s2: { id: 'slip', name: 'Ink Slip', cd: 12, text: 'Melts away and leaves a pool that burns.' } }),
+  henry: H('King Henry', 'Of the Great Falls', 480, [30, 46], 1.4, 1.1, 1.6, { arm: .35, look: 'The falls answer when he calls', s1: { id: 'cataract', name: 'Cataract', cd: 20, text: 'A waterfall runs down the road and takes them with it.' }, s2: { id: 'decree', name: 'Royal Decree', cd: 16, text: 'Everyone near him is healed and strikes harder.' } }),
+};
+export const HERO_ORDER = ['sniper', 'ken', 'emman', 'bourbon', 'harry', 'shade', 'william', 'mae', 'kalpe', 'calli', 'henry'];
+export const HERO_AT = { sniper: 0, ken: 0, emman: 0, mae: 1, bourbon: 1, harry: 2, shade: 2, william: 3, kalpe: 4, calli: 4, henry: 5 }; // maps cleared before they join
+export const LV = { max: 10, hp: .11, dmg: .13, xp: (l) => 60 + l * 55 + l * l * 14 };
+export const CALLS = { men: { name: 'Reinforcements', cd: 15, n: 2, hp: 60, dmg: [3, 6], t: 18, text: 'Two villagers take up what they have and stand where you point.' }, rain: { name: 'Rain of Arrows', cd: 55, r: 1.9, waves: 6, dmg: [16, 24], text: 'Every bow on the wall lets go at once.' } };
+// ---------------------------------------------------------------- star upgrades: eight lines of four
+export const UPS = {
+  net: { name: 'Nets', it: [['Longer Cast', 'Net Posts reach 10% further'], ['Wet Rope', 'Nets slow a little more'], ['Lead Weights', 'Nets hit 15% harder'], ['Double Throw', 'One net in five is two']] },
+  trap: { name: 'Traps', it: [['Oiled Springs', 'Traps are set 15% faster'], ['Spare Jaws', 'One more trap can wait'], ['Filed Teeth', 'Traps hit 20% harder'], ['Rust', 'Trapped ones lose armour']] },
+  bar: { name: 'Soldiers', it: [['Hard Bread', 'Soldiers have 15% more health'], ['Better Boots', 'They come back sooner'], ['Good Steel', 'They hit 20% harder'], ['Hold the Line', 'They heal while they stand']] },
+  moss: { name: 'Stone', it: [['Wide Burst', 'Boulders burst 12% wider'], ['Old Granite', 'They hit 12% harder'], ['Shiver', 'They slow whoever they hit'], ['Aftershock', 'One in four bursts again']] },
+  cog: { name: 'Machines', it: [['True Gears', 'Cog Towers work 10% faster'], ['One More Bounce', 'Cogs reach one more'], ['Hot Oil', 'Cogs ignore a quarter of armour'], ['Spare Parts', 'Cog Towers cost 10% less']] },
+  ink: { name: 'Ink', it: [['Clear Glass', 'Ink Lanterns reach 10% further'], ['Dark Ink', 'Ink hits 12% harder'], ['Stain', 'Ink slows'], ['Second Page', 'One bolt in six is free and double']] },
+  call: { name: 'Calls', it: [['Quick Horn', 'Reinforcements come 3 s sooner'], ['Pitchforks', 'Villagers are half again as strong'], ['More Bows', 'Rain of Arrows lasts longer'], ['Third Man', 'Three villagers come']] },
+  hero: { name: 'Heroes', it: [['Old Stories', 'Heroes learn 20% faster'], ['Iron Rations', 'Heroes have 12% more health'], ['Whetstone', 'Heroes hit 12% harder'], ['Second Wind', 'Heroes come back 30% sooner']] },
+};
+export const UP_COST = [1, 1, 1, 2];
+// ---------------------------------------------------------------- places and their waves: [who, how many, seconds between, road, seconds to wait first]
+const W = (...g) => g;
+export const PLACES = ['larchfall', 'rootwater', 'mine', 'row', 'keep'];
+export const MAPS = {
+  larchfall: { name: 'Larchfall', gold: 270, boss: 'juno', towers: ['bar', 'net', 'ink', 'trap', 'cog', 'moss'], tap: 'bell', turnAt: 7,
+    line: 'The first village on the road down. They came before the sun did.',
+    waves: [
+      W(['runner', 5, 1.5, 'a']), W(['runner', 9, 1.1, 'a']), W(['sword', 3, 2.4, 'a'], ['runner', 6, .9, 'a', 4]), W(['runner', 14, .7, 'a']), W(['sword', 6, 1.7, 'a'], ['goat', 1, 1, 'a', 6]),
+      W(['goat', 4, 2.2, 'a'], ['runner', 8, .8, 'a', 5]), W(['runner', 10, .7, 'b'], ['sword', 6, 1.5, 'a', 3]), W(['shield', 2, 3, 'a'], ['sword', 6, 1.4, 'a', 2]), W(['goat', 5, 1.4, 'b'], ['runner', 14, .55, 'a', 2]), W(['swift', 8, .9, 'b'], ['sword', 6, 1.5, 'a', 2]),
+      W(['shield', 3, 2.4, 'a'], ['runner', 16, .5, 'b', 3], ['goat', 3, 1.5, 'a', 9]), W(['sword', 12, .9, 'a'], ['swift', 10, .7, 'b', 4], ['shield', 2, 2, 'b', 8]), W(['juno', 1, 1, 'a'], ['runner', 14, 1.2, 'b', 8], ['sword', 8, 2.2, 'a', 14]) ] },
+};
+export const DIFF = { normal: { hp: 1, gold: 1, lives: 20 }, hard: { hp: 1.35, gold: .9, lives: 5 }, endless: { hp: 1, gold: 1, lives: 20 } };
