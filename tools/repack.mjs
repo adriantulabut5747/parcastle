@@ -20,3 +20,18 @@ let A = 0, L = 0, H = 0; for (const f of files) {
   const a = wr(heads[0], out[0], f), c = out[1].o ? wr(heads[1], out[1], f.replace('.pc', '.hi.pc')) : 0; A += s0; L += a; H += c; console.log(f, s0 >> 10, '->', a >> 10, '+', c >> 10);
 }
 console.log('all', A >> 10, 'K ->', L >> 10, 'K +', H >> 10, 'K full detail');
+// ---- a third, coarse copy for crowds and shadows: the same points, fewer triangles, so it costs only its list of corners
+import { MeshoptDecoder as D } from 'meshoptimizer'; await D.ready; await Z.ready; let F0 = 0, F1 = 0, B0 = 0, H0 = 0;
+for (const f of files) {
+  let b = zlib.gunzipSync(fs.readFileSync(f)); const n = b.readUInt32LE(0), h = JSON.parse(b.subarray(4, 4 + n).toString()); if (h.far === FAR()) continue; const u8 = new Uint8Array(b.subarray(4 + n)); const add = []; let o = h.end ?? u8.length; h.end ??= u8.length;
+  for (const m of Object.values(h.models)) {
+    const l = m.lod[0], at = (q) => u8.subarray(q[0], q[0] + q[1]); delete l.i2; delete l.x2; if (l.i < 900 && m.bones.length < 2) continue;
+    const p = new Uint8Array(l.n * 8), c = new Uint8Array(l.n * 4), ib = new Uint8Array(l.i * 4); D.decodeVertexBuffer(p, l.n, 8, at(l.p)); D.decodeVertexBuffer(c, l.n, 4, at(l.c)); D.decodeIndexBuffer(ib, l.i, 4, at(l.ix)); const P = new Uint16Array(p.buffer), ix = new Uint32Array(ib.buffer); const V = new Float32Array(l.n * 3), C = new Float32Array(l.n * 3); for (let i = 0; i < l.n; i++) for (let k = 0; k < 3; k++) { V[i * 3 + k] = P[i * 4 + k] / 65535 * m.sz[k]; C[i * 3 + k] = c[i * 4 + k] / 255; }
+    // what is buried inside (baked shade almost black) goes first, or it would show through once the outside gets coarser
+    const kill = +(process.env.DARK || 46); let keep = []; if (m.bones.length > 1) { for (let i = 0; i < l.i; i += 3) if (Math.max(c[ix[i] * 4 + 3], c[ix[i + 1] * 4 + 3], c[ix[i + 2] * 4 + 3]) > kill) keep.push(ix[i], ix[i + 1], ix[i + 2]); H0 += l.i / 3 - keep.length / 3; } else keep = ix; const ix1 = new Uint32Array(keep);
+    const target = Math.max(120, Math.floor(l.i / 3 * (m.bones.length > 1 ? (l.i < 6600 ? .64 : .5) : .34))) * 3; let [r] = Z.simplifyWithAttributes(ix1, V, 3, C, 3, [.9, .9, .9], null, target, m.bones.length > 1 ? (l.i < 6600 ? .014 : .022) : .06, m.bones.length > 1 ? [] : ['Prune']); if (r.length > target * 1.25) { const [r2] = Z.simplifySloppy ? Z.simplifySloppy(ix, V, 3, null, target, .05) : [r]; if (process.env.SLOPPY) r = r2; } r = new Uint32Array(r); const e = E.encodeIndexBuffer(new Uint8Array(r.buffer), r.length, 4); add.push(e); l.i2 = r.length; l.x2 = [o, e.length]; o += e.length; const pad = (4 - o % 4) % 4; if (pad) { add.push(new Uint8Array(pad)); o += pad; } F0 += l.i / 3; F1 += r.length / 3; B0 += e.length;
+  }
+  h.far = FAR(); let j = Buffer.from(JSON.stringify(h)); while ((4 + j.length) % 4) j = Buffer.concat([j, Buffer.from(' ')]); const l4 = Buffer.alloc(4); l4.writeUInt32LE(j.length); fs.writeFileSync(f, zlib.gzipSync(Buffer.concat([l4, j, Buffer.from(u8.buffer, u8.byteOffset, h.end), ...add.map((x) => Buffer.from(x.buffer, x.byteOffset, x.byteLength))]), { level: 9 }));
+}
+function FAR() { return 4; }
+console.log('hidden', H0 | 0, 'coarse copies', F0 | 0, 'triangles ->', F1 | 0, '+', B0 >> 10, 'K');

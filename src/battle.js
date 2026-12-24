@@ -14,7 +14,7 @@ const HERO = 1.03, FLY = { swift: 1.55, moth: 1.5, vesper: 1.2 }, LOOSE = { cape
 const BLOOD = { moth: '#d9bf90', blot: '#141826', blotlet: '#141826', boiler: '#ffb050', croc: '#5a6a3a' };
 export class Battle {
   constructor(G, W, sim, o = {}) { // o: { heroes, sfx(name, x, z, vol, pitch), say(ev) }
-    this.G = G; this.W = W; this.s = sim; this.o = o; this.sfx = o.sfx || (() => {}); this.say = o.say || (() => {}); this.t = 0; this.fx = new Fx(G, W); this.b = {}; this.strips = {}; this.fig = new Map(); this.corpses = []; this.air = []; this.bits = []; this.zs = new Map(); this.tw = []; this.after = []; this.sel = -1; this.selHero = -1; this.shake = 0; this.hitch = 0; this.cam = { x: 0, z: 0, d: 30, tx: 0, tz: 0, td: 30, p: .92 }; this.lod = G.q >= 2 ? 0 : 1; this.low = G.q < 1;
+    this.G = G; this.W = W; this.s = sim; this.o = o; this.sfx = o.sfx || (() => {}); this.say = o.say || (() => {}); this.t = 0; this.fx = new Fx(G, W); this.b = {}; this.strips = {}; this.fig = new Map(); this.corpses = []; this.air = []; this.bits = []; this.zs = new Map(); this.tw = []; this.after = []; this.sel = -1; this.selHero = -1; this.shake = 0; this.hitch = 0; this.cam = { x: 0, z: 0, d: 30, tx: 0, tz: 0, td: 30, p: .92 }; this.lod = G.q >= 3 ? 0 : G.q === 2 ? 1 : 2; this.low = G.q < 1;
     this._deck(); this._spots(); this._life(); for (const u of sim.U) this.add(u); for (const T of sim.towers) if (T.k) this.tower(T, 0); this.o.start?.(this);
   }
   figure(n) { return models[n] ? new Fig(this, n, true, SIZE[n] ?? 1) : null; }
