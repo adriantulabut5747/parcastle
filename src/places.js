@@ -1,7 +1,7 @@
 // What each place does on its own: the thing you can tap, what closes the second road until halfway, spray at the foot of
 // the falls, and how each boss comes in. Drawing only; the rules are in sim.js.
-import { C } from './fx.js';
-const { sin, cos, random, floor, atan2, hypot, max, min, PI } = Math, rnd = (a, b) => a + (b - a) * random(), lerp = (a, b, t) => a + (b - a) * t;
+import { C } from './fx.js'; import { models } from './assets.js';
+const { sin, cos, random, floor, atan2, hypot, max, min, abs, PI } = Math, rnd = (a, b) => a + (b - a) * random(), lerp = (a, b, t) => a + (b - a) * t;
 const row = (B) => { const r = B.G.row(); B.mat(r, 0, 0, 1, 0, 1, 0, 1); return r; };
 // ---- the closed road: a heap of something across it, gone in a cloud when the road opens
 function close(B, kinds, tint, dust) {
@@ -29,9 +29,10 @@ export const HOOKS = {
     on(e, B) { on(e, B); if (e.ev === 'boss' && B.hill) { B.hill.f?.free(); B.hill = null; } },
     frame(B, dt) {
       lamps(B, dt); spr1(B, dt); const h = B.hill; if (h) { if (!h.f) { h.f = B.figure('snapper'); if (h.f) { h.f.x = h.f.px = h.x; h.f.z = h.f.pz = h.z; h.f.yaw = 2.2; h.f.y = B.W.y(h.x, h.z) - .34; } else B.hill = null; } if (h.f) { h.f.hold('wake', .02 + .012 * sin(B.t * .7)); h.f.draw(0, [0, 0, 0, 0]); } }
-      if (B.turned && (B.rise ?? 0) < 1) { B.rise = min(1, (B.rise ?? 0) + dt / 9); for (const w of B.W.waters) if (w.kind !== 'fall') { w.m.matrix.makeTranslation(0, .1 * B.rise, 0); w.m.matrixWorld.copy(w.m.matrix); } }
+      if (B.turned && (B.rise ?? 0) < 1) { B.rise = min(1, (B.rise ?? 0) + dt / 9); for (const w of B.W.waters) if (w.kind !== 'fall') { w.m.matrix.makeTranslation(0, .19 * B.rise, 0); w.m.matrixWorld.copy(w.m.matrix); } }
+      if (B.damT >= 0) { B.damT += dt; const t = B.damT - .3, u = t / 1.7; if (u > 1) B.damT = -1; else if (u > 0 && models.b_cata) for (let i = -4; i <= 4; i++) { const x = -.4 + i * 1.45, z = -10.6 + t * 4.6 - abs(i) * .28, k = min(1, u * 5) * min(1, (1 - u) * 3) * (1.25 - abs(i) * .11); if (k < .05) continue; B.put(B.batch(i & 1 ? 'b_wave' : 'b_cata', 12, { lod: 1 }), x, .02 + sin(B.t * 9 + i * 2) * .04 + (i & 1 ? .06 : -.14), z, k, sin(i * 1.3) * .12, 0, 0, [0, 0, 0, 0]); if (random() < dt * 26) B.fx.puff(x + rnd(-.6, .6), .5 * k, z + .3, { L: .7, s: .3, s1: .8, c: '#e8f6f8', a: .85, k: floor(random() * 4), vz: rnd(.6, 2), vy: rnd(.6, 1.8), g: 5, sp: 2 }); if (random() < dt * 20) B.fx.splash(x + rnd(-.6, .6), .3, z + .5, 3, '#dff2f4', .8); } }
     },
-    tap(e, B) { if (e.k !== 'dam') return; B.sfx('dam', -.4, -10, 1); B.kick(.25); for (let i = 0; i < 46; i++) B.after.push({ t: i * .022, f: () => { const x = -.4 + rnd(-1.2, 1.2); B.fx.puff(x, 5.0, -11.7, { vx: rnd(-.6, .6), vy: rnd(-.5, .6), vz: rnd(1.4, 2.6), g: 8, L: 1, s: .4, s1: .9, c: '#e8f6f8', a: .9, k: floor(random() * 4), sp: 1.5 }); B.fx.puff(x, 5, -11.6, { vx: rnd(-1, 1), vz: rnd(2, 4), vy: rnd(0, 1), g: 9, L: .9, s: .08, c: '#ffffff', k: C.drop, dir: 1 }); } }); },
+    tap(e, B) { if (e.k !== 'dam') return; B.damT = 0; B.sfx('dam', -.4, -10, 1); B.kick(.25); for (let i = 0; i < 46; i++) B.after.push({ t: i * .022, f: () => { const x = -.4 + rnd(-1.2, 1.2); B.fx.puff(x, 5.0, -11.7, { vx: rnd(-.6, .6), vy: rnd(-.5, .6), vz: rnd(1.4, 2.6), g: 8, L: 1, s: .4, s1: .9, c: '#e8f6f8', a: .9, k: floor(random() * 4), sp: 1.5 }); B.fx.puff(x, 5, -11.6, { vx: rnd(-1, 1), vz: rnd(2, 4), vy: rnd(0, 1), g: 9, L: .9, s: .08, c: '#ffffff', k: C.drop, dir: 1 }); } }); },
     tapfx(e, B) { surge(B, e.x, e.z); },
   },
   mine: {
@@ -56,6 +57,6 @@ export const HOOKS = {
     frame(B, dt) { spr2(B, dt); },
   },
 };
-const { abs } = Math, CART = 0, spr1 = spray([[-.4, .5, -10.5, 1]], .8), spr2 = spray([[-3.1, -4.4, -11.5, 1.4], [3.1, -4.4, -11.5, 1.4], [0, -4.4, -11.6, .8]], 1.9);
-export function strike(B, x, z, k = 1) { const y = B.y(x, z); B.fx.flash(x, y + .5, z, 2.6 * k, '#dff0ff', .22); B.fx.sparks(x, y + .3, z, 24 * k, '#cfe8ff', 6); B.fx.mark(x, z, { k: 2, s: 1.6 * k, c: '#1a1c20', a: .7, L: 6 }); B.fx.dust(x, z, 8, 1.3); B.G.post.flash = [.13, .15, .2]; B.after.push({ t: .07, f: () => (B.G.post.flash = [0, 0, 0]) }); B.kick(.32 * k); B.sfx('thunder', x, z, 1); }
+const CART = 0, spr1 = spray([[-.4, .5, -10.5, 1]], .8), spr2 = spray([[-3.1, -4.4, -11.5, 1.4], [3.1, -4.4, -11.5, 1.4], [0, -4.4, -11.6, .8]], 1.9);
+export function strike(B, x, z, k = 1) { const y = B.y(x, z); B.fx.flash(x, y + .5, z, 2.6 * k, '#dff0ff', .22); B.fx.sparks(x, y + .3, z, 24 * k, '#cfe8ff', 6); B.fx.mark(x, z, { k: 1, s: 1.5 * k, c: '#14161a', a: .8, L: 6 }); B.fx.mark(x, z, { k: 4, s: 2.6 * k, c: '#cfe4ff', a: .9, L: .45 }); B.fx.dust(x, z, 8, 1.3); B.G.post.flash = [.13, .15, .2]; B.after.push({ t: .07, f: () => (B.G.post.flash = [0, 0, 0]) }); B.kick(.32 * k); B.sfx('thunder', x, z, 1); }
 function surge(B, x, z) { const y = B.y(x, z) + .1; for (let i = 0; i < 6 * B.fx.scale; i++) { B.fx.puff(x + rnd(-.8, .8), y + rnd(0, .9), z + rnd(-.8, .8), { L: .8, s: .4, s1: .95, c: '#dff2f4', a: .9, k: floor(random() * 4), vx: rnd(-1.4, 1.4), vy: rnd(.6, 2.6), vz: rnd(-.6, 1.6), g: 6, sp: 2 }); B.fx.puff(x + rnd(-.6, .6), y + .4, z + rnd(-.6, .6), { L: .7, s: .07, c: '#ffffff', k: C.drop, vx: rnd(-2, 2), vy: rnd(2, 5), vz: rnd(-1, 2), g: 11, dir: 1 }); } B.fx.mark(x, z, { k: 1, s: 1.5, c: '#2a4a44', a: .5, L: 3 }); if (random() < .4) B.kick(.1); }
