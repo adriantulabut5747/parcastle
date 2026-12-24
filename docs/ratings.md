@@ -17,7 +17,7 @@ Scores from 1 to 10, given from nothing each round, never rounded up. They are o
 | Balance | 9 | Set by a player made of rules, not by people |
 | Animation | 8.5 | Seen as films of single pictures, never watched moving at full speed |
 | Fun | 8.5 | No person has played it yet |
-| Smoothness | 8 | Counted, not measured: 84 to 95 enemies cost 2 to 4 ms of processor here and 320,000 to 600,000 triangles a frame. Real frames per second on a phone are unknown |
+| Smoothness | 8 | In a real browser, with a boss wave on, the game's own script takes 1.7 ms a picture and keeps 60 a second, but that browser draws no 3D. A crowd of 84 to 95 is 320,000 to 600,000 triangles. Real frames per second on a phone are unknown |
 | Sound | 8 | Measured for level, clipping and how much a phone's speaker can play. Never heard |
 | Music | 8 | Measured the same way: a minute or more to each loop, no gap at the seam. Never heard |
 
@@ -76,4 +76,6 @@ The rule was two full rounds in a row with nothing new. That was not reached: ev
 - Lantern Row stood all on one level. Its houses are on walled terraces with steps.
 - Larchfall's bridge was half swallowed by dirt. Stone from wall to wall.
 - Three gold signs were rough lumps, and two shrines lost their red gate at the last upgrade. Recast and given back.
+- Two players on the live page, both played by the test page through real messages: exactly equal at every half minute, about 5 messages a second for the pair. Both used to land on the same hero and get told off for it; now the friend's hero shows as taken and you are moved to another.
+- The skill buttons on the hero screen did nothing. A tap shows the skill, with its sound.
 - Judged again at phone quality: pines like cut sheets, stripes smeared on tents and an awning, ink like flat paint, stone spikes too small to see, leaves with no twigs, a paper charm hanging in the air. All fixed.
