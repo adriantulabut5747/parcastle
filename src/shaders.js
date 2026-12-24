@@ -48,7 +48,7 @@ vec3 surface(vec3 al, vec3 n, vec3 v, vec3 w, float rough, float metal, float ao
   vec3 rim = mix(uSky, uSunCol, .35 + .35 * nl) * pow(1. - nv, 3.5) * ao * .22 * (1. - metal * .5) * smoothstep(-.4, .5, n.y + .3);
   glint = clamp((max(sp.r, sp.g) - .9) * .5, 0., 1.); return dif + sp + rf + rim * (al * .7 + .3);
 }`;
-const BUMP = `
+export const BUMP = `
 vec3 bump(vec3 n, vec3 w, vec2 uv, vec2 t){ vec3 p1 = dFdx(w), p2 = dFdy(w); vec2 u1 = dFdx(uv), u2 = dFdy(uv); vec3 a = cross(p2, n), b = cross(n, p1); vec3 T = a * u1.x + b * u2.x, B = a * u1.y + b * u2.y; float m = inversesqrt(max(dot(T, T), dot(B, B)) + 1e-20); return normalize(n + (T * t.x + B * t.y) * m); }`;
 
 // ---------------------------------------------------------------- solid things
