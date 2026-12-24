@@ -24,14 +24,14 @@ const geo2 = (l, u8) => {
   const w = l.n > 65535, ix = new Uint8Array(l.i * (w ? 4 : 2)); Mesh.decodeIndexBuffer(ix, l.i, w ? 4 : 2, at(l.ix)); g.setIndex(new THREE.BufferAttribute(w ? new Uint32Array(ix.buffer) : new Uint16Array(ix.buffer), 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6); return g;
 };
 // the coarse copy: the same points with a shorter list of corners
-const far = (g0, l, u8) => { const g = new THREE.BufferGeometry(); for (const k in g0.attributes) g.setAttribute(k, g0.attributes[k]); const w = l.n > 65535, ix = new Uint8Array(l.i2 * (w ? 4 : 2)); Mesh.decodeIndexBuffer(ix, l.i2, w ? 4 : 2, u8.subarray(l.x2[0], l.x2[0] + l.x2[1])); g.setIndex(new THREE.BufferAttribute(w ? new Uint32Array(ix.buffer) : new Uint16Array(ix.buffer), 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6); return g; };
+const far = (g0, l, u8, n = l.i2, x = l.x2) => { const g = new THREE.BufferGeometry(); for (const k in g0.attributes) g.setAttribute(k, g0.attributes[k]); const w = l.n > 65535, ix = new Uint8Array(n * (w ? 4 : 2)); Mesh.decodeIndexBuffer(ix, n, w ? 4 : 2, u8.subarray(x[0], x[0] + x[1])); g.setIndex(new THREE.BufferAttribute(w ? new Uint32Array(ix.buffer) : new Uint16Array(ix.buffer), 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6); return g; };
 const open = async (path) => { let b = await io.bytes(path); if (b[0] === 0x1f && b[1] === 0x8b) b = await io.gunzip(b); const n = new DataView(b.buffer, b.byteOffset).getUint32(0, true); return [JSON.parse(new TextDecoder().decode(b.subarray(4, 4 + n))), b.slice(4 + n)]; };
 // hi: also fetch the full-detail copy. Phones leave it on the server.
 export async function loadPack(path, hi = io.detail !== false) {
   const [[h, u8], H] = await Promise.all([open(path), hi && !io.old ? open(path.replace('.pc', '.hi.pc')).catch(() => null) : null, Mesh.ready]);
   for (const [name, m] of Object.entries(h.models)) {
     const M = { name, lo: m.lo, sz: m.sz, bones: m.bones.map(([n2, p, r]) => ({ name: n2, p, r })), marks: m.marks };
-    if (h.v === 2) { M.geo = m.lod.map((l) => geo2(l, u8)); M.tris = m.lod.map((l) => l.i / 3); const L = m.lod[0]; if (L.x2) { M.geo.push(far(M.geo[0], L, u8)); M.tris.push(L.i2 / 3); } const q = H?.[0].models[name]; if (q) { M.geo.unshift(geo2(q.l, H[1])); M.tris.unshift(q.l.i / 3); M.hi = 1; } } else { M.geo = m.lod.map((l) => geo(m, l, u8.buffer)); M.tris = m.lod.map((l) => l.i / 3); M.hi = m.lod.length > 1; }
+    if (h.v === 2) { M.geo = m.lod.map((l) => geo2(l, u8)); M.tris = m.lod.map((l) => l.i / 3); const L = m.lod[0]; if (L.x2) { M.geo.push(far(M.geo[0], L, u8)); M.tris.push(L.i2 / 3); } if (L.x3) M.sh = far(M.geo[0], L, u8, L.i3, L.x3); const q = H?.[0].models[name]; if (q) { M.geo.unshift(geo2(q.l, H[1])); M.tris.unshift(q.l.i / 3); M.hi = 1; } } else { M.geo = m.lod.map((l) => geo(m, l, u8.buffer)); M.tris = m.lod.map((l) => l.i / 3); M.hi = m.lod.length > 1; }
     models[name] = M;
   }
   h.buf = u8.buffer; return h;

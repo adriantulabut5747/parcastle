@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import * as SH from './shaders.js';
 import { models } from './assets.js';
-const V3 = THREE.Vector3, M4 = THREE.Matrix4;
+const { min, max } = Math; const V3 = THREE.Vector3, M4 = THREE.Matrix4;
 export const ROWS = 320, BW = 32 * 3;
 const G3 = THREE.GLSL3;
 const blendPremul = { transparent: true, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor, depthWrite: false };
@@ -17,7 +17,7 @@ export class Gfx {
     this.batches = []; this.lamps = []; this.maxLamps = 160; this.sunSpan = [34, 24]; this.staticDirty = true; this.shadowEvery = 0; this.drawn = { calls: 0, tris: 0 };
     this._quad(); this._shadows(); this._lampPass(); this.resize(width || canvas.width, height || canvas.height, ratio);
   }
-  mat(vs, fs, o = {}, uni = {}, def = {}) { if (this.q < 1) def = { ...def, LOW: 1 }; return new THREE.RawShaderMaterial({ glslVersion: G3, vertexShader: vs, fragmentShader: fs, uniforms: { ...this.U, ...uni }, defines: def, ...o }); }
+  mat(vs, fs, o = {}, uni = {}, def = {}) { if (this.q < 1) def = { ...def, LOW: 1 }; else if (this.q < 2) def = { ...def, MID: 1 }; return new THREE.RawShaderMaterial({ glslVersion: G3, vertexShader: vs, fragmentShader: fs, uniforms: { ...this.U, ...uni }, defines: def, ...o }); }
   _quad() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 3, -1, -1, 3]), 2)); g.boundingSphere = new THREE.Sphere(new V3(), 1e6); this.quad = new THREE.Mesh(g); this.quad.frustumCulled = false; this.qs = new THREE.Scene(); this.qs.add(this.quad); }
   _shadows() {
     const mk = (n) => { const t = new THREE.WebGLRenderTarget(n, n, { depthBuffer: true, stencilBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); const d = new THREE.DepthTexture(n, n, THREE.UnsignedIntType); d.compareFunction = THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter; t.depthTexture = d; return t; };
@@ -30,7 +30,7 @@ export class Gfx {
   }
   resize(w, h, ratio = 1) {
     this.w = w; this.h = h; this.ratio = ratio; const W = Math.max(2, Math.round(w * ratio)), H = Math.max(2, Math.round(h * ratio)); this.r.setPixelRatio(1); this.r.setSize(W, H, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.rt?.dispose(); this.bl?.forEach((t) => t.dispose());
-    this.rt = new THREE.WebGLRenderTarget(W, H, { samples: this.noMsaa ? 0 : this.q >= 2 ? 4 : this.q >= 1 ? 2 : 0, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true, stencilBuffer: false }); this.W = W; this.H = H; this.bl = []; const n = this.q >= 1 ? (this.q >= 2 ? 5 : 4) : 0; let a = W >> 1, b = H >> 1; for (let i = 0; i < n; i++) { this.bl.push(new THREE.WebGLRenderTarget(Math.max(2, a), Math.max(2, b), { depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter })); a >>= 1; b >>= 1; }
+    this.rt = new THREE.WebGLRenderTarget(W, H, { samples: this.q < 1 ? 0 : this.msaa ?? (this.q >= 2 ? 4 : 2), minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true, stencilBuffer: false }); this.W = W; this.H = H; this.bl = []; const n = this.q >= 1 ? min(this.glow ?? 5, this.q >= 2 ? 5 : 4) + (this.q >= 2 && this.glow === 4 ? 1 : 0) : 0; let a = W >> 1, b = H >> 1; for (let i = 0; i < n; i++) { this.bl.push(new THREE.WebGLRenderTarget(Math.max(2, a), Math.max(2, b), { depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter })); a >>= 1; b >>= 1; }
     const pv = 'precision highp float; ' + SH.quadVS; const pm = (f, u, d = {}) => new THREE.RawShaderMaterial({ glslVersion: G3, vertexShader: pv, fragmentShader: f, uniforms: u, defines: d, depthTest: false, depthWrite: false }); const V2 = () => ({ value: new THREE.Vector2() });
     this.pB ??= pm(SH.brightFS, { t: { value: null }, uPx: V2() }); this.pD ??= pm(SH.downFS, { t: { value: null }, uPx: V2() }); if (!this.pU) { this.pU = pm(SH.upFS, { t: { value: null }, uPx: V2() }); Object.assign(this.pU, { transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor }); }
     this.pF?.dispose(); this.pF = pm(SH.finalFS, { t: { value: null }, tG: { value: null }, uPx: V2(), uGrade: { value: new THREE.Vector4() }, uLens: { value: new THREE.Vector4() }, uTintLo: { value: new V3() }, uTintHi: { value: new V3() }, uFlash: { value: new V3() }, uTime: this.U.uTime, uAspect: { value: w / h } }, this.q >= 2 ? { BLUR: 1 } : {}); this.black ??= (() => { const t = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); t.needsUpdate = true; return t; })();
@@ -40,7 +40,7 @@ export class Gfx {
   freeRow(r) { this.free.push(r); }
   // one kind of thing, many copies. opt: skin, wind, flip, still (its shadow is drawn once), order, lod, shLod, noShadow
   batch(model, cap, opt = {}) {
-    const m = typeof model === 'string' ? models[model] : model; if (!m) throw new Error('no model ' + model); const pick = (l) => m.geo[l >= 2 ? m.geo.length - 1 : l === 1 && m.hi ? 1 : 0]; const src = pick(opt.lod || 0), shg = pick(opt.shLod ?? 2); const I = {}, names = opt.skin ? ['iPos', 'iRot', 'iFx', 'iTint'] : ['iPos', 'iRot', 'iTint'];
+    const m = typeof model === 'string' ? models[model] : model; if (!m) throw new Error('no model ' + model); const pick = (l) => m.geo[l >= 2 ? m.geo.length - 1 : l === 1 && m.hi ? 1 : 0]; const src = pick(opt.lod || 0), shg = (!opt.still && this.q < 2 && m.sh) || pick(opt.shLod ?? 2); const I = {}, names = opt.skin ? ['iPos', 'iRot', 'iFx', 'iTint'] : ['iPos', 'iRot', 'iTint'];
     for (const n of names) { I[n] = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4); I[n].setUsage(opt.still ? THREE.StaticDrawUsage : THREE.DynamicDrawUsage); }
     const wrap = (g) => { const x = new THREE.InstancedBufferGeometry(); x.index = g.index; for (const k in g.attributes) x.setAttribute(k, g.attributes[k]); for (const n of names) x.setAttribute(n, I[n]); x.boundingSphere = new THREE.Sphere(new V3(), 1e6); x.instanceCount = 0; return x; };
     const def = {}; if (opt.skin) def.SKIN = 1; if (opt.wind) def.WIND = 1; if (opt.flip) def.FLIP = 1; const uni = { uLo: { value: new V3(...m.lo) }, uSz: { value: new V3(...m.sz) } }; const side = opt.flip ? THREE.DoubleSide : THREE.FrontSide; const mesh = new THREE.Mesh(wrap(src), this.mat(SH.solidVS, SH.solidFS, { side }, uni, def)); mesh.frustumCulled = false; mesh.renderOrder = opt.order ?? 0; mesh.matrixAutoUpdate = false; this.scene.add(mesh); let sh = null;
@@ -65,7 +65,7 @@ export class Gfx {
   render(focus) {
     const r = this.r, U = this.U, c = this.cam; r.info.reset(); c.updateMatrixWorld(); this.tB.needsUpdate = true; r.setClearColor(this.clear || 0, this.clear ? 1 : 0);
     if (this.staticDirty) { const [V, P] = this._light(this.rtS0, this.mapC?.[0] || 0, this.mapC?.[1] || 0, this.sunSpan[0], this.sunSpan[1], U.uSM0, this.rtS0.width); this._pass(this.shS, this.rtS0, V, P); this.staticDirty = false; }
-    const f = focus || { x: 0, z: 0, hw: 20, hd: 13 }; if ((this.q > 0 && !this.noMsaa) || (this.odd = !this.odd)) { const [V, P] = this._light(this.rtS1, f.x, f.z, f.hw, f.hd, U.uSM1, this.rtS1.width); this._pass(this.shD, this.rtS1, V, P); }
+    const f = focus || { x: 0, z: 0, hw: 20, hd: 13 }; this.fr = (this.fr || 0) + 1; if (this.fr % max(this.q < 1 ? 2 : 1, this.every || 1) === 0) { const [V, P] = this._light(this.rtS1, f.x, f.z, f.hw, f.hd, U.uSM1, this.rtS1.width); this._pass(this.shD, this.rtS1, V, P); }
     // lamps: keep the strongest if there are too many
     { const L = this.lamps, n = Math.min(L.length / 7, this.maxLamps); for (let i = 0; i < n; i++) { const o = i * 7, a = i * 4; this.lA.array.set([L[o], L[o + 1], L[o + 2], L[o + 3]], a); this.lB.array.set([L[o + 4], L[o + 5], L[o + 6], 0], a); } this.lA.needsUpdate = this.lB.needsUpdate = true; this.lampMesh.geometry.instanceCount = n; r.setRenderTarget(this.rtL); r.clear(true, false, false); if (n) r.render(this.ls, this.noCam); L.length = 0; }
     { const e = (this._vp ??= new M4()).multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse).elements, E = (this._pl ??= new Float32Array(20)); const row = (o, i, s) => { let a = e[3] + s * e[i], b2 = e[7] + s * e[4 + i], c2 = e[11] + s * e[8 + i], d2 = e[15] + s * e[12 + i]; const l = Math.hypot(a, b2, c2) || 1; E[o] = a / l; E[o + 1] = b2 / l; E[o + 2] = c2 / l; E[o + 3] = d2 / l; }; row(0, 0, 1); row(4, 0, -1); row(8, 1, 1); row(12, 1, -1); row(16, 2, -1); for (const b of this.batches) if (b.all) b.cull(E); this.tiles?.(E); }

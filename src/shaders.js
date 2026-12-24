@@ -20,6 +20,8 @@ float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix
 float pcf(sampler2DShadow s, vec3 c, float r){
 #ifdef LOW
   return texture(s, c);
+#elif defined(MID)
+  float a = h21(gl_FragCoord.xy) * 6.283; vec2 d = vec2(cos(a), sin(a)) * r * .85; return (texture(s, c) + texture(s, c + vec3(d, 0)) + texture(s, c - vec3(d, 0))) * .3333;
 #else
   float a = h21(gl_FragCoord.xy) * 6.283; vec2 d = vec2(cos(a), sin(a)) * r, e = vec2(-d.y, d.x);
   return (texture(s, c) + texture(s, c + vec3(d, 0)) + texture(s, c - vec3(d, 0)) + texture(s, c + vec3(e*.62, 0)) + texture(s, c - vec3(e*.62, 0))) * .2;
