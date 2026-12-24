@@ -78,4 +78,5 @@ The rule was two full rounds in a row with nothing new. That was not reached: ev
 - Three gold signs were rough lumps, and two shrines lost their red gate at the last upgrade. Recast and given back.
 - Two players on the live page, both played by the test page through real messages: exactly equal at every half minute, about 5 messages a second for the pair. Both used to land on the same hero and get told off for it; now the friend's hero shows as taken and you are moved to another.
 - The skill buttons on the hero screen did nothing. A tap shows the skill, with its sound.
+- Someone beaten hand to hand fell into the hero who beat them, body through crossbow. They are thrown back from the blow now, and land clear.
 - Judged again at phone quality: pines like cut sheets, stripes smeared on tents and an awning, ink like flat paint, stone spikes too small to see, leaves with no twigs, a paper charm hanging in the air. All fixed.
