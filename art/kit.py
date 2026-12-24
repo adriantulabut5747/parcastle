@@ -169,6 +169,15 @@ def slab(outline, h, bev=.02, up=2):
     top = V[2 * n:]; f = np.array([[n, (i + 1) % n, i] for i in range(n)]); ms.append(Mesh(top, f, top[:, [0, 2]])); M = join(ms); 
     if fnorm(M.V, ms[-1].F + len(M.V) - len(top))[:, 1].sum() < 0: M.flip()
     return M
+def pennon(w, h, sign='star', sway=lambda y: .03 * np.sin(y * 5), point=.14, fringe=True):
+    """a hanging banner sewn from pieces, hung from its top edge: [(mesh, 'cloth' or 'trim')]. The sign is cut from gold cloth, not painted on, so it stays sharp"""
+    e = lambda x: h + point * (1 - np.abs(x * 2 / w)); sf = lambda M, o=0.: M.warp(lambda V: np.c_[V[:, 0], V[:, 1], V[:, 2] + sway(-V[:, 1] / h) + o]); out = [(sf(sheet(lambda u, v: np.stack([(u - .5) * w, -v * e((u - .5) * w), 0 * u], -1), 6, 9, .016)), 'cloth')]
+    out.append((join([sf(sheet(lambda u, v, q=q: np.stack([q * w * .41 + (u - .5) * w * .075, -v * e(w * .41) * .985, 0 * u], -1), 1, 9, .012), .014) for q in (-1, 1)]), 'trim')); k = min(w, h) * .3; cy = -h * .47
+    if sign == 'star': r_ = [k * (1 + .55 * np.cos(a * 4)) * .72 for a in np.linspace(0, 2 * PI, 33)[:-1]]; M = slab([(np.sin(a) * q, np.cos(a) * q * 1.25) for a, q in zip(np.linspace(0, 2 * PI, 33)[:-1], r_)], .016, .004).rot('x', PI / 2); M2 = ring(k * 1.18, k * .075, 26 if fine() else 14, 5, 1.).rot('x', PI / 2).scale(1, 1.2, .5)
+    else: M = join([tube([(0, -k * 1.5, 0), (0, k * 1.25, 0)], [k * .1, k * .07], 5, 3), *[tube([(q * k * .1, k * .1, 0), (q * k * .62, k * .22, 0), (q * k * .66, k * 1.05, 0)], [k * .1, k * .1, k * .04], 5, 6) for q in (-1, 1)]]).scale(1, 1, .5); M2 = join([tube([(-k * .3 * j, -k * (1.0 + .22 * j), 0), (0, -k * (.9 + .22 * j), 0), (k * .3 * j, -k * (1.0 + .22 * j), 0)], k * .05, 4, 5) for j in (1, 2)]).scale(1, 1, .5)
+    out += [(sf(M.move(0, cy, 0), .018), 'trim'), (sf(M2.move(0, cy, 0), .02), 'trim')]
+    if fringe and fine(): out.append((join([sf(tube([(x, -e(x) + .01, .006), (x, -e(x) - .055, .006)], [.013, .017], 5, 2)) for x in np.linspace(-.44, .44, 9) * w]), 'trim'))
+    return out
 def sole(w, l, h, n=20, bev=.2):
     """a rounded plate, w and l half sizes, h thick, sitting on the ground"""
     b = h * bev; return lathe([(.001, 0), (1 - b * 2, 0), (1, b), (1, h - b), (1 - b * 2, h), (.001, h)], n, (w, l), sm=False)
