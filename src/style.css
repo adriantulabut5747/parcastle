@@ -51,3 +51,4 @@ h1, h2, h3, .ti { font-family: Tourney, Sora, sans-serif; font-style: italic; fo
 .hero.theirs { filter: saturate(.55) brightness(.8); pointer-events: none; } .says { position: absolute; right: calc(var(--u) * 4 + var(--sr)); top: calc(var(--u) * 18 + var(--st)); display: flex; flex-direction: column; gap: calc(var(--u) * 1.4); z-index: 5; }
 .inp { min-width: 0; width: calc(var(--u) * 38); box-sizing: border-box; }
 .note { z-index: 4; }
+.tut .btn, .new .btn, .paper .btn:not(.g) { color: #f2e6c8; }

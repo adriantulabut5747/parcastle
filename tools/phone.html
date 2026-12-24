@@ -1,1 +1,22 @@
-<!doctype html><meta charset="utf-8"><title>Parcastle at phone size</title><style>body{margin:0;background:#445;display:grid;gap:8px;grid-auto-flow:row}iframe{border:0;width:844px;height:390px;background:#000}</style><body><script>const q=new URLSearchParams(location.search);const n=+q.get('n')||1;for(let i=0;i<n;i++){const f=document.createElement('iframe');f.src='../?dev'+(q.get('q')||'')+'&p='+i;f.allow='autoplay';document.body.append(f);}</script>
+<!doctype html><meta charset="utf-8"><title>Parcastle at phone size</title>
+<style>body{margin:0;background:#445;display:grid;grid-template-columns:max-content 1fr;gap:8px;font:13px sans-serif}iframe{border:0;width:844px;height:390px;background:#000;display:block;margin-bottom:8px}.b{display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start}.b button{padding:3px 7px}</style>
+<body><div id="f"></div><div class="b" id="b"></div>
+<script>
+// a bench for looking at the menus at phone size; ?n=2 gives two players, ?w=..&h=.. another size
+const q = new URLSearchParams(location.search), n = +q.get('n') || 1, F = [];
+for (let i = 0; i < n; i++) { const f = document.createElement('iframe'); f.src = '../?dev' + (q.get('q') || '') + '&p=' + i; f.allow = 'autoplay'; if (q.get('w')) { f.style.width = q.get('w') + 'px'; f.style.height = q.get('h') + 'px'; } document.getElementById('f').append(f); F.push(f); }
+const A = () => F[0].contentWindow.app, H = () => A().hud, s = () => A().sim, S = () => F[0].contentWindow.S;
+const step = (k) => { for (let i = 0; i < k * 30 && !s().over; i++) s().step(); s().ev.length = 0; };
+const T = ['bar', 'net', 'ink', 'trap', 'cog', 'moss'];
+const go = {
+  'all stars': () => { const z = S(); for (const m of ['larchfall', 'rootwater', 'mine', 'row', 'keep']) z.maps[m] = { normal: 3, hard: 1, endless: 21 }; z.taught = 1; A().go('map'); },
+  'three stars': () => { const z = S(); z.maps.larchfall = { normal: 3 }; z.taught = 1; A().go('map'); },
+  'build menu': () => H().buildMenu(4), 'press first': () => { H().mouse = false; H().menuE.querySelector('button').click(); }, 'press last': () => { const b = H().menuE.querySelectorAll('button'); b[b.length - 1].click(); },
+  'towers up': () => { s().gold = 9999; s().towers.forEach((t, i) => { s().cmd({ c: 'build', i, k: T[i % 6] }); if (i > 2) { s().cmd({ c: 'up', i }); s().cmd({ c: 'up', i }); } if (i > 6) s().cmd({ c: 'up', i, b: i % 2 ? 'a' : 'b' }); }); }, 'tower menu': () => H().towerMenu(1), 'last tower menu': () => H().towerMenu(3), 'final tower menu': () => H().towerMenu(7),
+  'next wave': () => H().next(), 'on 10 s': () => step(10), 'on 60 s': () => step(60), 'boss': () => { s().wn = s().waves.length - 2; s().wait = 0; s().q = []; s().E.length = 0; s().call(); }, 'halfway': () => { s().wn = 5; s().q = []; s().E.length = 0; s().call(); },
+  'dark tower': () => { s().towers[1].dark = 30; s().towers[2].out = 30; }, 'win': () => { s().wn = s().waves.length - 1; s().q = []; s().E.length = 0; }, 'lose': () => { s().lives = 0; }, 'pause': () => A().pause(), 'resume': () => A().resume(),
+  'hero 1': () => H().pickHero(0), 'aim arrows': () => H().setAim({ k: 'rain' }), 'foe': () => H().foeInfo(s().E[0]),
+  rootwater: () => A().battle('rootwater', 'normal', ['mae', 'harry']), mine: () => A().battle('mine', 'normal', ['william', 'shade']), row: () => A().battle('row', 'normal', ['kalpe', 'calli']), keep: () => A().battle('keep', 'normal', ['henry', 'bourbon']), larchfall: () => A().battle('larchfall', 'normal', ['sniper', 'ken']),
+};
+for (const k in go) { const b = document.createElement('button'); b.textContent = k; b.onclick = () => { try { go[k](); b.style.background = '#8c8'; } catch (e) { b.style.background = '#e88'; b.title = e.message; console.error(k, e); } }; document.getElementById('b').append(b); }
+</script>

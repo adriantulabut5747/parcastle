@@ -124,4 +124,4 @@ export const MAPS = {
       W(['blot', 5, 2, 'a'], ['sapper', 3, 3, 'a', 4]), W(['kennel', 5, 2, 'a'], ['drummer', 2, 4, 'a', 2]), W(['toad', 4, 3, 'b'], ['miner', 8, 1.2, 'a', 3]), W(['brute', 3, 5, 'a'], ['moth', 8, 1.2, 'b', 3]), W(['goat', 10, 1, 'b'], ['shield', 6, 1.7, 'a', 3], ['lantern', 3, 3, 'a', 5]),
       W(['swift', 22, .4, 'b'], ['blot', 6, 1.8, 'a', 3]), W(['brute', 4, 4, 'b'], ['sapper', 5, 2, 'a', 4], ['monkey', 8, 1.2, 'b', 8]), W(['toad', 6, 2.4, 'a'], ['drummer', 3, 3, 'a', 2], ['kennel', 6, 1.6, 'b', 6]), W(['runner', 40, .28, 'b'], ['brute', 4, 4, 'a', 5], ['lantern', 5, 2, 'a', 6]), W(['boiler', 1, 1, 'a'], ['shield', 6, 3, 'b', 12], ['moth', 10, 2.4, 'b', 24], ['brute', 3, 9, 'b', 40], ['sword', 20, 1, 'b', 60]) ] },
 };
-export const DIFF = { normal: { hp: 1, gold: 1, lives: 20 }, hard: { hp: 1.2, gold: 1, lives: 5 }, endless: { hp: 1, gold: 1, lives: 20 } };
+export const DIFF = { normal: { hp: 1, gold: 1, lives: 20 }, hard: { hp: 1.12, gold: 1, lives: 5 }, endless: { hp: 1, gold: 1, lives: 20 } };
