@@ -54,6 +54,8 @@ export class Hud {
     // a finger that lands beside a button of the open ring still means that button
     if (this.inRing(x, y)) { const u = this.app.u; let b = null, bd = u * 13; for (const e of this.menuE.querySelectorAll('button')) { const d = hypot(this.menuE._x + e._o[0] * u - x, this.menuE._y + e._o[1] * u - y); if (d < bd) { bd = d; b = e; } } if (b) b.click(); else if (hypot(x - this.menuE._x, y - this.menuE._y) < u * 9) this.close(); return; }
     if (this.menuE) { this.close(); if (hit?.t !== 'spot' && hit?.t !== 'tower') return; }
+    // with a hero picked, the road is the road, even where a roof reaches over it
+    if (this.hero >= 0 && g && (hit?.t === 'spot' || hit?.t === 'tower') && s.rl.some((r) => r.near(g[0], g[1]).d < .85)) return this.order({ k: 'hero', i: this.hero }, g);
     if (hit?.t === 'spot') return this.buildMenu(hit.i); if (hit?.t === 'tower') { const T = s.towers[hit.i]; if (T.out > 0) return this.app.cmd({ c: 'fix', i: hit.i }); if (T.dark > 0) { this.app.cmd({ c: 'relight', i: hit.i }); return; } return this.towerMenu(hit.i); }
     if (hit?.t === 'hero') return this.pickHero(hit.i); if (hit?.t === 'tap') return this.app.cmd({ c: 'tap' }); if (this.hero >= 0 && g) return this.order({ k: 'hero', i: this.hero }, g); if (hit?.t === 'foe') return this.foeInfo(hit.e); if (hit?.t === 'pet') { B.petTap(hit.f); this.app.pet(); } this.close();
   }
