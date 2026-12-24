@@ -67,5 +67,20 @@ def b_plinth(m):
     for i in range(12): a = i / 12 * 2 * PI; m.put(box(.1, .012, .05, .004, 1).move(.8, .366, 0).rot('y', a), 'gold', GO); m.put(box(.05, .09, .12, .012, 1).move(.905, .19, 0).rot('y', a + .13), 'rock', '#6f675c', dens=2, wear=1.)
 def b_iron(m): boulder(m, (0, 0, 0), .06, 4)
 def b_crowf(m): pass
-BITS = [one('b_' + n, f) for n, f in dict(bolt=b_bolt, arrow=b_arrow, stone=b_stone, rock=b_rock, chip=b_chip, splint=b_splint, netball=b_netball, net=b_net, cog=b_cog, cog2=b_cog2, jar=b_jar, keg=b_keg, coal=b_coal, ink=b_blobi, fan=b_fan, parasol=b_parasol, log=b_log, trapo=b_trapo, traps=b_traps, trapbo=b_trapbo, trapbs=b_trapbs, line=b_line, wall=b_wall, spike=b_spike, roots=b_roots, caltrop=b_caltrop, hook=b_hook, coin=b_coin, scaf=b_scaf, spot=b_spot, hold=b_hold, plinth=b_plinth).items()]
+def _wave(m, prof, W, deep, light, foam, nfoam, seed=0, tall=1., glow=.16):
+    """water standing up and leaning over the road: X across, Z the way it runs"""
+    r = np.random.default_rng(seed); prof = np.array(prof, float); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(prof, axis=0), axis=1))]; L /= L[-1]
+    def f(u, v):
+        z, y = np.interp(v, L, prof[:, 0]), np.interp(v, L, prof[:, 1]); x = (u * 2 - 1); e = 1 - np.abs(x) ** 3.2 * .72; k = 1 + .07 * np.sin(u * 17 + seed) + .05 * np.sin(u * 31 + 2); bow = -.34 * x ** 2
+        return np.stack([x * W * (1 - .06 * v), y * e * k, z * (.55 + .45 * e) + bow + .035 * np.sin(u * 23 + v * 6)], -1)
+    M = sheet(f, 30, 20, .05); ym = prof[:, 1].max()
+    m.put(M, 'glaze', deep, col2=foam, pat=lambda V: np.clip((V[:, 1] / ym - .72) * 3.2 + .9 * noise3(V * A(1.6, .55, 1.6), 5, seed), 0, 1) ** 1.5 + np.clip(noise3(V * A(3.4, .5, 3.4), 6, seed + 3) * 2.4 - .5, 0, .75), vary=.12, wear=0, crease=85)
+    top = prof[prof[:, 1].argmax()]; tip = prof[len(prof) * 3 // 5]
+    for i in range(nfoam):
+        x = r.uniform(-1, 1); e = 1 - abs(x) ** 3.2 * .72; q = r.random(); base = i % 3 == 0; p = A(x * W, r.uniform(.02, .09), prof[-1, 0] + r.uniform(-.05, .14) - .34 * x ** 2) if base else A(x * W * .96, (top[1] * (1 - q) + tip[1] * q) * e * r.uniform(.94, 1.04), (top[0] * (1 - q) + tip[0] * q) * (.55 + .45 * e) - .34 * x ** 2 + r.uniform(-.03, .05)); g = r.uniform(.028, .078) * (1.1 if base else 1) * tall
+        m.put(ball((g * 1.2, g * .85, g), 3, p).noise(.012, 14, 2, i), 'plain', foam, wear=0, vary=.04, glow=glow)
+def b_wave(m): _wave(m, [(-.62, .0), (-.42, .16), (-.22, .42), (-.02, .66), (.16, .78), (.34, .76), (.46, .64), (.48, .53), (.40, .56), (.30, .56), (.20, .46), (.16, .30), (.22, .13), (.38, .0)], 1.22, '#2b8794', '#7fd0d2', '#eef8f8', 120, 1)
+def b_waveink(m): _wave(m, [(-.62, .0), (-.42, .14), (-.22, .36), (-.02, .56), (.16, .66), (.34, .63), (.46, .52), (.48, .42), (.40, .45), (.30, .46), (.20, .38), (.16, .25), (.22, .11), (.38, .0)], 1.22, '#0b0e18', '#18213a', '#1d2947', 70, 2, 1., 0.)
+def b_cata(m): _wave(m, [(-.55, .0), (-.46, .55), (-.36, 1.1), (-.22, 1.52), (-.02, 1.72), (.18, 1.70), (.30, 1.55), (.33, 1.35), (.32, 1.0), (.33, .65), (.37, .3), (.47, .0)], 1.3, '#2f90a0', '#9fdfe0', '#f0f9f9', 190, 3, 1.3)
+BITS = [one('b_' + n, f) for n, f in dict(bolt=b_bolt, arrow=b_arrow, stone=b_stone, rock=b_rock, chip=b_chip, splint=b_splint, netball=b_netball, net=b_net, cog=b_cog, cog2=b_cog2, jar=b_jar, keg=b_keg, coal=b_coal, ink=b_blobi, fan=b_fan, parasol=b_parasol, log=b_log, trapo=b_trapo, traps=b_traps, trapbo=b_trapbo, trapbs=b_trapbs, line=b_line, wall=b_wall, spike=b_spike, roots=b_roots, caltrop=b_caltrop, hook=b_hook, coin=b_coin, scaf=b_scaf, spot=b_spot, hold=b_hold, plinth=b_plinth, wave=b_wave, waveink=b_waveink, cata=b_cata).items()]
 if __name__ == '__main__': ms = [make(f, (1., .5), (64, 32)) for f in BITS]; print([(m.name, [len(d['F']) for d in l]) for m, l in ms], pack('../assets/bits.pc', ms))

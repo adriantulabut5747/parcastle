@@ -26,12 +26,19 @@ s_ = np.exp(-(np.abs(x) * np.abs(y)) * 260) * st(.95, .05, R) + np.exp(-R * R * 
 for s in range(2): # 7 8 flame
     w = .42 * np.sqrt(np.clip((1 - (y + 1) / 2 * -1 - .0), 0, 1)); yy = (1 - y) / 2; prof = .5 * np.sin(np.clip(yy * .92 + .06, 0, 1) * np.pi) ** .8 * (1 - yy * .45); f = st(prof, prof * .35, np.abs(x + .14 * np.sin(yy * 5 + s * 2) * yy)); f = warp(f, .07, 4, 40 + s); cell(gaussian_filter(f, 2.2), np.dstack([np.ones((N, N)) * 1.25, .75 + .5 * st(.25, .9, f), .35 + .8 * st(.6, 1, f)]))
 cell(st(.0, -.05, R * 1.0 - .30 * (1 + .55 * np.clip(-y, 0, 1) * 0) - np.where(y < 0, -.0, 0)) * 1. if 0 else gaussian_filter(poly([(np.sin(t) * .34 * (1 - .0 * t), .28 - np.cos(t) * .34) for t in np.linspace(1.1, 5.18, 30)] + [(0, -.72)]), 1.5), .75 + .5 * st(.2, 0, np.hypot(x + .1, y - .2)))  # 9 drop
-b = np.zeros((N, N)); q = np.random.default_rng(9) # 10 splash
-for i in range(26): a = q.uniform(-1.15, 1.15); L = q.uniform(.35, .92); t = np.linspace(0, 1, 26); px = np.sin(a) * L * t; py = .55 - np.cos(a) * L * 1.25 * t + .45 * t * t; k = q.uniform(.02, .05); [b.__iadd__(np.exp(-(((x - u) ** 2 + (y - v) ** 2) / (k * (.5 + w)) ** 2))) for u, v, w in zip(px[::3], py[::3], t[::3])]
-cell(st(.2, 1.1, b) * .95, .8 + .35 * nz(9, 3))
-an = np.arctan2(y, x); rad = .42 + .13 * np.sin(an * 7 + 1) + .11 * np.sin(an * 13 + 2) + .05 * np.sin(an * 23); b = st(rad, rad - .05, R); q = np.random.default_rng(12) # 11 splat
-for i in range(16): a = q.random() * 6.28; d = q.uniform(.6, .9); k = q.uniform(.02, .06); b = np.maximum(b, st(k, k * .5, np.hypot(x - np.cos(a) * d, y - np.sin(a) * d)))
-cell(gaussian_filter(b, 1), .85 + .5 * st(.1, 0, np.hypot(x + .16, y + .18) - .05))
+def caps(ax, ay, bx, by, ra, rb):  # how far from a rod that thins from ra to rb
+    dx, dy = bx - ax, by - ay; t = np.clip(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy + 1e-9), 0, 1); return np.hypot(x - ax - dx * t, y - ay - dy * t) - (ra + (rb - ra) * t)
+def smin(a, b, k=.12): h = np.clip(.5 + .5 * (b - a) / k, 0, 1); return b + (a - b) * h - k * h * (1 - h)
+q = np.random.default_rng(9); d = np.hypot(x / 1.35, (y - .62) / .34) * .34 - .16  # 10 splash: a crown of water, jets that round off into drops
+for i in range(9):
+    a = (i - 4) / 4 * 1.05 + q.uniform(-.08, .08); H = q.uniform(.55, 1.12) * (1 - .22 * abs(a)); x0, x1 = a * .42, a * .42 + np.sin(a) * H * .75; y0, y1 = .55 + .05 * np.cos(a * 2), .55 - H * np.cos(a * .7); mx, my = (x0 + x1) / 2 - .05 * np.sign(a), (y0 + y1) / 2; d = smin(d, caps(x0, y0, mx, my, .085, .045), .09); d = smin(d, caps(mx, my, x1, y1, .045, .02), .05); d = smin(d, np.hypot(x - x1, y - y1) - q.uniform(.035, .06), .05)
+    if i % 2: d = np.minimum(d, np.hypot(x - x1 * 1.12, y - max(-.93, y1 - .14)) - q.uniform(.018, .034))
+b = st(.012, -.02, d); cell(b * (.62 + .38 * st(-.10, -.0, d)), .78 + .32 * st(-.10, -.0, d) + .2 * st(.4, -.6, y))
+q = np.random.default_rng(12); d = np.hypot(x, y) - .36  # 11 splat: a thrown drop, with round lobes and a few that flew further
+for i in range(11):
+    a = i / 11 * 6.283 + q.uniform(-.2, .2); H = q.uniform(.42, .8); g = q.uniform(.05, .12); ex, ey = np.cos(a) * H, np.sin(a) * H; d = smin(d, caps(0, 0, ex, ey, .16, g * .55), .13); d = smin(d, np.hypot(x - ex, y - ey) - g, .06)
+    if i % 2 == 0: d = np.minimum(d, np.hypot(x - ex * 1.18 - q.uniform(-.05, .05), y - ey * 1.18) - q.uniform(.02, .045))
+b = st(.01, -.015, warp(d + 1, .03, 5, 61) - 1); cell(b, .72 + .5 * st(.13, .02, np.hypot(x + .16, (y + .18) * 1.6)) + .25 * st(-.06, .0, d))
 f = warp(st(.30, .0, np.abs(x - .25 * np.sin(y * 3.2)) / (.4 + .6 * st(1, -.6, y))) * st(1, .5, abs(y)), .2, 4, 70); cell(gaussian_filter(f, 3))  # 12 wisp
 def leaf(pts, vein=True): p = poly(pts); return p, (.75 + .3 * (x + .2) + (.22 * np.exp(-(x / .02) ** 2) if vein else 0) + .1 * np.sin((np.abs(x) * 1.2 + y) * 26))
 t = np.linspace(0, np.pi, 24); cell(*leaf([(np.sin(a) ** .9 * .36, -np.cos(a) * .82) for a in t] + [(-np.sin(a) ** .9 * .36, np.cos(a) * .82) for a in t]))  # 13 leaf

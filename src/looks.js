@@ -19,7 +19,7 @@ export const LOOKS = {
     amb: { mote: 9, mc: '#ffc070', mist: .35, mistc: '#6a6c74' }, ambTurn: { mote: 22, mc: '#ffd9a0', mist: .9, mistc: '#8a7a68' },
   },
   row: {
-    title: 'Lantern Row', ground: { layers: [14, 15, 13, 20], scale: [.46, .50, .5, .8], col: ['#5d5f68', '#a59a8e', '#7c7a7c', '#54703a'], rough: [.62, .42, .6, .9], wet: .42 }, water: { deep: '#0c2c38', shallow: '#3a7478', rough: .07 }, lamp: { r: 3.9, c: [1.75, .72, .26] },
+    title: 'Lantern Row', ground: { layers: [14, 15, 13, 20], scale: [.46, .50, .5, .8], col: ['#5d5f68', '#a59a8e', '#7c7a7c', '#54703a'], rough: [.62, .42, .6, .9], wet: .42 }, water: { deep: '#0c2c38', shallow: '#3a7478', rough: .07 }, lamp: { r: 3.9, c: [1.22, .52, .19] },
     base: { dir: [-.48, .72, .40], sun: [.62, .84, 1.30], sky: [.13, .19, .33], horizon: [.20, .17, .20], bounce: [.13, .09, .07], fog: [.10, .13, .20], fogK: [32, .012, -1.8, 3.0], cloud: [.2, .04, .012, .005], wind: [.05, .03, 1.1, 0], expo: 1.12, skyTop: [.015, .03, .085], skyLow: [.16, .17, .25], skyK: [.35, 1, .3, .006], grade: [1.12, 1.14, 0, 1.0], lens: [.42, .84, .58, .36], lo: [.0, .006, .026], hi: [.03, .012, -.02] },
     turn: { dir: [-.40, .80, .34], sun: [.42, .60, .92], sky: [.14, .20, .32], horizon: [.17, .16, .20], bounce: [.12, .09, .08], fog: [.105, .135, .19], fogK: [29, .02, -1.8, 3.2], cloud: [.4, .05, .04, .015], wind: [.11, .05, 1.8, 0], expo: 1.16, skyTop: [.02, .03, .06], skyLow: [.12, .13, .18], skyK: [.5, 0, .3, .006], grade: [1.12, 1.12, 0, 1.0], lens: [.42, .84, .58, .38], lo: [.0, .006, .026], hi: [.03, .012, -.02], wet: .95 },
     amb: { petal: 3.2, mote: 4, mc: '#ffb060', fw: 1 }, ambTurn: { rain: 120, rc: '#bcd0ea', petal: 1.2, mist: .5, mistc: '#8a94a8', fw: .5 },

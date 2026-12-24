@@ -108,7 +108,7 @@ void main(){
   c = mix(c, al * 2.1, min(vGlow * 1.2, 1.)); float gl = clamp(vGlow * 1.1 + g * .55, 0., 1.);
 #ifdef SKIN
   if (vFx.y > 0.) { float e = smoothstep(.12, 0., grain - vFx.y * 1.08); c = mix(c, vFx.z > .5 ? vec3(.0) : vec3(1.6, .7, .22), e * .85); gl = max(gl, e * .5 * (1. - vFx.z)); }
-  c = mix(c, vec3(1.5, 1.35, 1.15), vFx.x * .6);
+  c = mix(c, c * 1.5 + vec3(.34, .25, .15), vFx.x * .8);
 #endif
   o = vec4(toneMap(fogged(c, vW)), gl);
 }`;
