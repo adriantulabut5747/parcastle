@@ -53,12 +53,16 @@ h1, h2, h3, .ti { font-family: Tourney, Sora, sans-serif; font-style: italic; fo
 .hero.theirs { filter: saturate(.55) brightness(.8); pointer-events: none; } .says { position: absolute; right: calc(var(--u) * 4 + var(--sr)); top: calc(var(--u) * 18 + var(--st)); display: flex; flex-direction: column; gap: calc(var(--u) * 1.4); z-index: 5; }
 .inp { min-width: 0; width: calc(var(--u) * 38); box-sizing: border-box; }
 .note { z-index: 4; }
+/* the card beside an open ring, and the short list of what each tower is for */
+.info.side { left: var(--ix); top: var(--iy); bottom: auto; width: calc(var(--u) * 68); transform: translateY(-50%); z-index: 6; animation: fade .16s both; } .info.side.lft { transform: translate(-100%, -50%); }
+.leg { display: flex; flex-direction: column; gap: calc(var(--u) * .9); margin-top: calc(var(--u) * .6); } .leg > div { display: flex; align-items: center; gap: calc(var(--u) * 1.4); line-height: 1.15; font-size: calc(var(--u) * 3.15); } .leg b { flex: none; } .leg > .dim { opacity: .6; }
+.hud button { touch-action: none; } .wv .tag { bottom: -22%; }
 .tut .btn, .new .btn, .paper .btn:not(.g) { color: #f2e6c8; }
 
 /* whole-pixel frames, so no hair line shows between the nine pieces */
 .panel { border-image-width: round(calc(var(--u) * 7), 1px); } .card { border-image-width: round(calc(var(--u) * 4.4), 1px); } .paper { border-image-width: round(calc(var(--u) * 6.6), 1px); } .btn { border-image-width: round(calc(var(--u) * 4.2), 1px); }
 /* a ring of towers takes the floor: what is under it steps back */
-.bl, .pinw, .br { transition: opacity .15s; } .menu .call { visibility: hidden; } .menu .bl, .menu .pinw { opacity: 0; } .menu .bl button, .menu .pinw button { pointer-events: none; }
+.bl, .pinw, .br { transition: opacity .15s; } .menu .call { visibility: hidden; } .menu .bl, .menu .pinw, .menu .br { opacity: 0; } .menu .bl button, .menu .pinw button, .menu .br button { pointer-events: none; }
 .low .boss { left: 59.5%; width: calc(var(--vw) * 46); } .low .boss .ti { font-size: calc(var(--u) * 5.6); }
 h2, .ti { white-space: nowrap; }
 .medal { display: inline-grid; place-items: center; width: calc(var(--u) * 11); height: calc(var(--u) * 11); flex: none; border-radius: 50%; background: url(../assets/ui/disc.webp) center / 100%; position: relative; } .medal::after { content: ''; position: absolute; inset: -9%; background: url(../assets/ui/ringd.webp) center / 100%; }
