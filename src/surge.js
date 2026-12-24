@@ -18,6 +18,7 @@ void main(){ vec3 v = normalize(uCam - vW), n = normalize(vN); if (dot(n, v) < 0
   vec3 fo = lin(uFoam) * (uSunCol * sh * (.42 + .4 * nl) + amb * 1.1 + lamp) * (.74 + .4 * hair); c = mix(c, fo, f * .94);
   float al = smoothstep(.0, .34, ed + (rope - .5) * .22) * smoothstep(.0, .11, hi + f * .05) * uS.z; al = max(al * mix(.93, .97, uS.x), f * al); if (al < .02) discard; o = vec4(toneMap(fogged(c, vW)), al); }`;
 const LOOK = { water: ['#1f6f82', '#6fc6cc', '#f4fafa'], cataract: ['#1c6a80', '#7ecbd2', '#f6fbfb'], ink: ['#03070a', '#0c1c24', '#234048'] };
+export const SURGE_SH = [VS, FS];
 export class Surge {
   // half: how wide to each side; tall, long: its size; cols: how finely it is cut across
   constructor(B, kind, { half = 1.25, tall = .9, long = .9, cols = 13 } = {}) {
