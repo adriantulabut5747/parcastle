@@ -1,0 +1,2 @@
+# tools/bal.sh games [kinds]   every map with three kinds of player, and with one kind of tower only; four at a time
+N=${1:-6}; K=${2:-"good_- ok_- poor_- good_net good_cog good_ink good_moss good_trap good_bar"}; for a in "larchfall 0" "rootwater 3" "mine 6" "row 8" "keep 11"; do for l in $K; do set -- $a ${l/_/ }; echo "$1 normal $N $3 $4 $2"; done; done | xargs -P 4 -L 1 timeout 60 node tools/bot.mjs | sort | sed 's/score.*lost at/ lost/; s/leaks by wave/ |/'

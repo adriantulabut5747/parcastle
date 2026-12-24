@@ -1,11 +1,12 @@
 // Every number in the game. Lengths are road units (a grown man is about 1.2), times are seconds. Where the scale comes from: docs/research.md.
-const T = (o) => o;
+const POW = 1.5, up = (v) => (Array.isArray(v) ? v.map((q) => Math.round(q * POW)) : Math.round(v * POW)); // one dial for how hard all towers hit
+const T = (o) => { for (const l of [...o.lv, o.a, o.b]) for (const k of ['dmg', 'slideDmg', 'bearDmg', 'babyDmg', 'dogDmg', 'fanDmg', 'crowDmg', 'lineDmg', 'rootDps', 'holdDps', 'hp', 'dogHp']) if (l[k] !== undefined) l[k] = up(l[k]); return o; };
 // ---------------------------------------------------------------- towers. lv[0..2] are the three levels, then two final forms (a, b)
 export const TOWERS = {
   net: T({ name: 'Net Post', who: "Ken's boys", role: 'Slows groups, pulls flyers down', air: 1, kind: 'net', dmgType: 'phys',
-    lv: [{ cost: 70, dmg: [5, 8], cd: 1.35, r: 5.2, slow: .3, slowT: 1.6, area: .8, down: 1.6 }, { cost: 100, dmg: [11, 16], cd: 1.25, r: 5.6, slow: .36, slowT: 1.8, area: .95, down: 2 }, { cost: 150, dmg: [19, 28], cd: 1.15, r: 6.0, slow: .42, slowT: 2, area: 1.1, down: 2.4 }],
-    a: { id: 'rockslide', name: 'Rockslide', role: 'Boulders roll down the road', cost: 230, dmg: [24, 36], cd: 1.25, r: 6.2, slow: .42, slowT: 2, area: 1.1, down: 2.4, slideCd: 8, slideN: 2, slideDmg: [70, 105], sk: [{ id: 'more', name: 'Fuller Crib', text: 'One more boulder each time', cost: [150, 150], max: 2 }, { id: 'heavy', name: 'Heavier Stone', text: 'Boulders hit 35% harder and stun', cost: [160, 160], max: 2 }] },
-    b: { id: 'bearnet', name: 'Bear Net', role: 'Holds the strongest enemy', cost: 230, dmg: [28, 40], cd: 1.1, r: 6.4, slow: .46, slowT: 2.2, area: 1.2, down: 3, holdCd: 8, holdT: 3, holdDps: 34, sk: [{ id: 'barb', name: 'Barbed Cord', text: 'The held enemy bleeds 24 more a second', cost: [150, 150], max: 2 }, { id: 'wide', name: 'Second Net', text: 'Also holds the next strongest', cost: [220], max: 1 }] } }),
+    lv: [{ cost: 70, dmg: [4, 7], cd: 1.35, r: 5.2, slow: .26, slowT: 1.4, area: .8, down: 1.6 }, { cost: 100, dmg: [7, 11], cd: 1.25, r: 5.6, slow: .31, slowT: 1.6, area: .95, down: 2 }, { cost: 150, dmg: [11, 17], cd: 1.15, r: 6.0, slow: .36, slowT: 1.7, area: 1.1, down: 2.4 }],
+    a: { id: 'rockslide', name: 'Rockslide', role: 'Boulders roll down the road', cost: 230, dmg: [14, 22], cd: 1.25, r: 6.2, slow: .36, slowT: 1.7, area: 1.1, down: 2.4, slideCd: 10, slideN: 2, slideDmg: [23, 35], sk: [{ id: 'more', name: 'Fuller Crib', text: 'One more boulder each time', cost: [150, 150], max: 2 }, { id: 'heavy', name: 'Heavier Stone', text: 'Boulders hit 35% harder and stun', cost: [160, 160], max: 2 }] },
+    b: { id: 'bearnet', name: 'Bear Net', role: 'Holds the strongest enemy', cost: 230, dmg: [16, 25], cd: 1.1, r: 6.4, slow: .4, slowT: 1.9, area: 1.2, down: 3, holdCd: 8, holdT: 3, holdDps: 28, sk: [{ id: 'barb', name: 'Barbed Cord', text: 'The held enemy bleeds 18 more a second', cost: [150, 150], max: 2 }, { id: 'wide', name: 'Second Net', text: 'Also holds the next strongest', cost: [220], max: 1 }] } }),
   trap: T({ name: 'Trapper Camp', who: 'Emman', role: 'Lays jaw traps on the road', air: 0, kind: 'trap', dmgType: 'phys',
     lv: [{ cost: 90, dmg: [38, 52], cd: 4.2, r: 4.6, n: 3, hold: .8 }, { cost: 130, dmg: [70, 95], cd: 3.8, r: 4.9, n: 4, hold: 1 }, { cost: 190, dmg: [115, 155], cd: 3.4, r: 5.2, n: 5, hold: 1.2 }],
     a: { id: 'bearden', name: 'Bear Den', role: 'A bear charges down the road', cost: 280, dmg: [130, 170], cd: 3.4, r: 5.4, n: 5, hold: 1.2, bearCd: 13, bearDmg: [110, 150], bearRun: 13, sk: [{ id: 'old', name: 'Old Scar', text: 'The bear hits 40% harder', cost: [170, 170], max: 2 }, { id: 'far', name: 'Long Chain', text: 'She runs further and comes sooner', cost: [180], max: 1 }] },
@@ -19,9 +20,9 @@ export const TOWERS = {
     a: { id: 'little', name: 'Little Ones', role: 'Baby mossbacks roll into the crowd', cost: 375, dmg: [70, 110], cd: 2.7, r: 6.6, area: 1.65, babyCd: 6, babyN: 2, babyDmg: [60, 85], sk: [{ id: 'third', name: 'Another One', text: 'One more little one each time', cost: [220, 220], max: 2 }, { id: 'head', name: 'Hard Heads', text: 'Whoever they hit is dazed for longer', cost: [180], max: 1 }] },
     b: { id: 'roots', name: 'Root Hands', role: 'Hands of root hold them where they stand', cost: 350, dmg: [65, 100], cd: 2.7, r: 6.6, area: 1.6, rootCd: 6.5, rootN: 4, rootT: 1.9, rootDps: 26, sk: [{ id: 'deep', name: 'Deeper Roots', text: 'Two more are held each time', cost: [190, 190], max: 2 }, { id: 'thorn', name: 'Thorns', text: 'Held ones bleed twice as fast', cost: [200], max: 1 }] } }),
   cog: T({ name: 'Cog Tower', who: 'William', role: 'Cogs that bounce from one to the next', air: 1, kind: 'cog', dmgType: 'phys',
-    lv: [{ cost: 90, dmg: [9, 13], cd: 1.55, r: 5.4, n: 2 }, { cost: 140, dmg: [18, 26], cd: 1.45, r: 5.8, n: 3 }, { cost: 210, dmg: [31, 44], cd: 1.35, r: 6.2, n: 4 }],
-    a: { id: 'coil', name: 'Storm Coil', role: 'Lightning that jumps along the line', cost: 330, dmg: [52, 82], cd: 1.9, r: 6.4, n: 5, dmgType: 'storm', sk: [{ id: 'over', name: 'Overcharge', text: 'Every fourth bolt is double and stuns', cost: [200], max: 1 }, { id: 'reach', name: 'Longer Arc', text: 'Two more enemies in the chain', cost: [170, 170], max: 2 }] },
-    b: { id: 'kennel', name: 'The Kennel', role: 'Hounds that hunt down the road', cost: 290, dmg: [40, 56], cd: 1.35, r: 6.2, n: 4, dogs: 3, dogHp: 170, dogDmg: [18, 28], dogCd: .8, dogR: 7.5, back: 9, sk: [{ id: 'pack', name: 'Fourth Hound', text: 'One more in the pack', cost: [200], max: 1 }, { id: 'jaw', name: 'Steel Collar', text: 'Hounds bite harder and last longer', cost: [150, 150], max: 2 }] } }),
+    lv: [{ cost: 90, dmg: [7, 11], cd: 1.55, r: 5.4, n: 2 }, { cost: 140, dmg: [13, 19], cd: 1.45, r: 5.8, n: 3 }, { cost: 210, dmg: [21, 30], cd: 1.4, r: 6.2, n: 4 }],
+    a: { id: 'coil', name: 'Storm Coil', role: 'Lightning that jumps along the line', cost: 330, dmg: [36, 57], cd: 1.95, r: 6.4, n: 4, dmgType: 'storm', sk: [{ id: 'over', name: 'Overcharge', text: 'Every fourth bolt is double and stuns', cost: [200], max: 1 }, { id: 'reach', name: 'Longer Arc', text: 'Two more enemies in the chain', cost: [170, 170], max: 2 }] },
+    b: { id: 'kennel', name: 'The Kennel', role: 'Hounds that hunt down the road', cost: 290, dmg: [25, 36], cd: 1.4, r: 6.2, n: 4, dogs: 3, dogHp: 130, dogDmg: [13, 20], dogCd: .8, dogR: 7.5, back: 9, sk: [{ id: 'pack', name: 'Fourth Hound', text: 'One more in the pack', cost: [200], max: 1 }, { id: 'jaw', name: 'Steel Collar', text: 'Hounds bite harder and last longer', cost: [150, 150], max: 2 }] } }),
   ink: T({ name: 'Ink Lantern', who: 'Calli', role: 'Magic that armour cannot stop', air: 1, kind: 'ink', dmgType: 'magic',
     lv: [{ cost: 100, dmg: [11, 19], cd: 1.6, r: 5.2 }, { cost: 160, dmg: [27, 45], cd: 1.55, r: 5.6 }, { cost: 240, dmg: [48, 78], cd: 1.5, r: 6 }],
     a: { id: 'grim', name: 'Grimoire', role: 'The fallen rise as ink and fight for you', cost: 310, dmg: [66, 108], cd: 1.45, r: 6.4, rise: .45, riseHp: .5, riseT: 16, riseMax: 4, sk: [{ id: 'deep', name: 'Deeper Ink', text: 'They rise more often and stronger', cost: [190, 190], max: 2 }, { id: 'curse', name: 'Black Verse', text: 'Bolts strip a third of magic resistance', cost: [180], max: 1 }] },
@@ -29,7 +30,7 @@ export const TOWERS = {
 };
 export const TOWER_ORDER = ['bar', 'net', 'ink', 'trap', 'cog', 'moss'];
 // ---------------------------------------------------------------- enemies
-const E = (name, hp, sp, dmg, cd, gold, o = {}) => ({ name, hp, sp, dmg, cd, gold, arm: 0, mr: 0, lives: 1, r: .32, ...o });
+const E = (name, hp, sp, dmg, cd, gold, o = {}) => ({ name, hp, sp, dmg, cd, gold: Math.round(gold * (o.boss ? 1 : 1.65)), arm: 0, mr: 0, lives: 1, r: .32, ...o });
 export const ENEMIES = {
   runner: E('Masked Runner', 30, 1.85, [2, 4], .9, 4, { text: 'Quick and thin. Many at once.' }),
   sword: E('Masked Swordsman', 95, 1.25, [6, 10], 1.1, 9, { smoke: 1, text: 'The first blow finds only smoke.' }),
@@ -37,19 +38,19 @@ export const ENEMIES = {
   kennel: E('Kennelman', 190, 1.0, [8, 14], 1.2, 17, { dogs: 2, text: 'Lets two hounds off the lead when he is hurt or stopped.' }),
   hound: E('Hound', 48, 2.35, [4, 7], .7, 4, { r: .3, text: 'Faster than anyone on two legs.' }),
   monkey: E('Coin Monkey', 75, 2.0, [1, 3], 1, 12, { steal: 45, hop: 1, lives: 0, r: .26, text: 'Climbs over soldiers, takes gold at the gate and runs back with it. Catch it to get it back.' }),
-  croc: E('Marsh Croc', 330, .95, [22, 34], 1.5, 24, { arm: .4, swim: 1, r: .5, text: 'Goes under where the road is wet. Nothing can touch it there.' }),
+  croc: E('Marsh Croc', 330, .95, [22, 34], 1.5, 24, { arm: .4, slip: .4, swim: 1, r: .5, text: 'Goes under where the road is wet. Nothing can touch it there.' }),
   swift: E('Swiftlet', 42, 2.1, [0, 0], 1, 5, { fly: 1, r: .28, text: 'Flies past every soldier.' }),
-  moth: E('Dust Moth', 130, 1.0, [0, 0], 1, 14, { fly: 1, mr: .3, dust: 2.6, r: .4, text: 'Its dust halves the pace of towers it passes.' }),
+  moth: E('Dust Moth', 130, 1.0, [0, 0], 1, 14, { fly: 1, mr: .5, dust: 2.6, r: .4, text: 'Its dust halves the pace of towers it passes.' }),
   goat: E('Mountain Goat', 165, 1.5, [9, 14], 1.1, 14, { charge: 1, r: .42, text: 'Charges straight through the first soldiers it meets.' }),
-  shield: E('Shield Man', 270, .9, [9, 14], 1.3, 20, { arm: .65, cover: 1.6, text: 'Heavy shield. Those close behind him are covered too.' }),
+  shield: E('Shield Man', 270, .9, [9, 14], 1.3, 20, { arm: .65, cover: 1.6, text: 'Heavy shield. Cogs stop dead on it, and those close behind him are covered too.' }),
   lantern: E('Lantern Bearer', 145, 1.05, [4, 7], 1.3, 17, { mr: .5, heal: 14, healCd: 2.4, healR: 2.6, text: 'His light heals everyone near him.' }),
-  brute: E('Iron Brute', 950, .62, [40, 65], 1.8, 60, { arm: .5, lives: 3, sweep: .9, r: .55, text: 'Slow, plated, and he hits everyone in front of him.' }),
+  brute: E('Iron Brute', 950, .62, [40, 65], 1.8, 60, { arm: .5, slip: .6, lives: 3, sweep: .9, r: .55, text: 'Plated head to foot. He tears nets, stops cogs, and hits everyone in front of him.' }),
   sapper: E('Powder Man', 150, 1.3, [4, 8], 1.2, 18, { keg: 1, kegR: 2.9, kegT: 5, text: 'Rolls a powder keg at one tower and puts it out for a while.' }),
   drummer: E('War Drummer', 200, 1.0, [4, 8], 1.3, 18, { haste: .4, hasteR: 3, text: 'Everyone near his drum walks faster.' }),
-  toad: E('Mudback Toad', 460, 1.0, [14, 22], 1.6, 30, { mr: .2, gulp: 1, r: .5, text: 'Swallows a soldier whole, then sits to digest.' }),
+  toad: E('Mudback Toad', 460, 1.0, [14, 22], 1.6, 30, { mr: .5, slip: .5, gulp: 1, r: .5, text: 'Swallows a soldier whole, then sits to digest. Nets slide off him and ink runs off his back.' }),
   miner: E('Tunnel Miner', 230, 1.05, [10, 16], 1.2, 18, { dig: 1, arm: .2, text: 'Digs under the first soldiers who stop him.' }),
-  blot: E('Ink Blot', 210, .95, [7, 12], 1.2, 9, { mr: .75, split: 'blotlet', r: .42, text: 'Drinks magic. Cut it and there are two.' }),
-  blotlet: E('Ink Drop', 60, 1.35, [3, 6], 1, 4, { mr: .75, r: .26, text: 'Half of something worse.' }),
+  blot: E('Ink Blot', 210, .95, [7, 12], 1.2, 9, { mr: .75, slip: 1, split: 'blotlet', r: .42, text: 'Drinks magic and pours through nets. Cut it and there are two.' }),
+  blotlet: E('Ink Drop', 60, 1.35, [3, 6], 1, 4, { mr: .75, slip: 1, r: .26, text: 'Half of something worse.' }),
   // bosses
   juno: E('Big Juno', 3400, .5, [55, 85], 1.7, 300, { boss: 1, arm: .2, lives: 20, r: .7, title: 'The Doorman', text: 'Throws soldiers aside and lobs powder jars. Walls of men do not stop him: hurt him from afar.' }),
   snapper: E('Old Snapper', 6200, .42, [80, 120], 2.2, 400, { boss: 1, arm: .55, lives: 20, r: 1.3, unblock: 1, title: 'The Hill That Woke', text: 'Goes into his shell when hurt, and nothing gets through it. Hit him while his neck is out.' }),
@@ -74,7 +75,7 @@ export const HEROES = {
 };
 export const HERO_ORDER = ['sniper', 'ken', 'emman', 'bourbon', 'harry', 'shade', 'william', 'mae', 'kalpe', 'calli', 'henry'];
 export const HERO_AT = { sniper: 0, ken: 0, emman: 0, mae: 1, bourbon: 1, harry: 2, shade: 2, william: 3, kalpe: 4, calli: 4, henry: 5 }; // maps cleared before they join
-export const LV = { max: 10, hp: .11, dmg: .13, xp: (l) => 60 + l * 55 + l * l * 14 };
+export const LV = { max: 10, hp: .11, dmg: .10, xp: (l) => 60 + l * 55 + l * l * 14 };
 export const CALLS = { men: { name: 'Reinforcements', cd: 15, n: 2, hp: 60, dmg: [3, 6], t: 18, text: 'Two villagers take up what they have and stand where you point.' }, rain: { name: 'Rain of Arrows', cd: 55, r: 1.9, waves: 6, dmg: [16, 24], text: 'Every bow on the wall lets go at once.' } };
 // ---------------------------------------------------------------- star upgrades: eight lines of four
 export const UPS = {
@@ -92,31 +93,31 @@ export const UP_COST = [1, 1, 1, 2];
 const W = (...g) => g;
 export const PLACES = ['larchfall', 'rootwater', 'mine', 'row', 'keep'];
 export const MAPS = {
-  larchfall: { grow: [1, .04, 1.3], name: 'Larchfall', gold: 270, boss: 'juno', towers: ['bar', 'net', 'ink', 'trap', 'cog', 'moss'], tap: 'bell', turnAt: 7, turn: ['The sun is over the ridge', 'The snow has let go of the high pass'],
+  larchfall: { grow: [.9, .055, 1.25], name: 'Larchfall', gold: 270, boss: 'juno', towers: ['bar', 'net', 'ink', 'trap', 'cog', 'moss'], tap: 'bell', turnAt: 7, turn: ['The sun is over the ridge', 'The snow has let go of the high pass'],
     line: 'The first village on the road down. They came before the sun did.',
     waves: [
       W(['runner', 5, 1.5, 'a']), W(['runner', 9, 1.1, 'a']), W(['sword', 3, 2.4, 'a'], ['runner', 6, .9, 'a', 4]), W(['runner', 14, .7, 'a']), W(['sword', 6, 1.7, 'a'], ['goat', 1, 1, 'a', 6]),
       W(['goat', 4, 2.2, 'a'], ['runner', 8, .8, 'a', 5]), W(['runner', 10, .7, 'b'], ['sword', 6, 1.5, 'a', 3]), W(['shield', 2, 3, 'a'], ['sword', 6, 1.4, 'a', 2]), W(['goat', 5, 1.4, 'b'], ['runner', 14, .55, 'a', 2]), W(['swift', 8, .9, 'b'], ['sword', 6, 1.5, 'a', 2]),
       W(['shield', 3, 2.4, 'a'], ['runner', 16, .5, 'b', 3], ['goat', 3, 1.5, 'a', 9]), W(['sword', 12, .9, 'a'], ['swift', 10, .7, 'b', 4], ['shield', 2, 2, 'b', 8]), W(['juno', 1, 1, 'a'], ['runner', 14, 1.2, 'b', 8], ['sword', 8, 2.2, 'a', 14]) ] },
-  rootwater: { grow: [1.25, .12, 1.35], name: 'Rootwater', gold: 300, boss: 'snapper', towers: ['bar', 'net', 'ink', 'trap', 'cog', 'moss'], tap: 'dam', tapTurn: .62, rise: 2.6, bossAt: [-17.0, 7.9], turnAt: 7, turn: ['The river is rising', 'A second road is open, from the south'],
+  rootwater: { grow: [1.75, .21, 2.4], name: 'Rootwater', gold: 300, boss: 'snapper', towers: ['bar', 'net', 'ink', 'trap', 'cog', 'moss'], tap: 'dam', tapTurn: .62, rise: 2.6, bossAt: [-17.0, 7.9], turnAt: 7, turn: ['The river is rising', 'A second road is open, from the south'],
     line: 'The road goes under water here. So do some of them.',
     waves: [
-      W(['runner', 8, 1.1, 'a']), W(['sword', 4, 2, 'a'], ['runner', 6, .9, 'a', 4]), W(['monkey', 3, 2.4, 'a'], ['runner', 8, .8, 'a', 3]), W(['croc', 1, 1, 'a'], ['sword', 5, 1.6, 'a', 3]), W(['trapper', 4, 2.2, 'a'], ['runner', 10, .7, 'a', 4]),
-      W(['swift', 9, .8, 'a'], ['sword', 6, 1.5, 'a', 3]), W(['croc', 2, 4, 'a'], ['monkey', 4, 1.8, 'a', 5]), W(['runner', 12, .6, 'b'], ['trapper', 5, 1.8, 'a', 3]), W(['toad', 2, 5, 'a'], ['sword', 8, 1.2, 'b', 3]), W(['croc', 3, 3, 'b'], ['swift', 10, .7, 'a', 4]),
-      W(['monkey', 8, 1.1, 'b'], ['shield', 3, 2.4, 'a', 2]), W(['toad', 3, 4, 'b'], ['trapper', 7, 1.4, 'a', 3], ['swift', 8, .7, 'b', 10]), W(['croc', 5, 2.4, 'a'], ['sword', 12, .9, 'b', 4]), W(['snapper', 1, 1, 'a'], ['runner', 16, 1.2, 'b', 10], ['croc', 3, 6, 'b', 18], ['trapper', 6, 2.6, 'b', 30]) ] },
-  mine: { grow: [1.2, .085, 1.6], name: 'The Mine', gold: 330, boss: 'otto', towers: ['bar', 'net', 'ink', 'trap', 'cog', 'moss'], tap: 'cart', tapTurn: .8, turnAt: 7, turn: ['The west wall comes down', 'They are through the old tunnel'],
+      W(['runner', 8, 1.1, 'a']), W(['sword', 4, 2, 'a'], ['runner', 6, .9, 'a', 4]), W(['monkey', 3, 2.4, 'a'], ['runner', 8, .8, 'a', 3]), W(['croc', 2, 3, 'a'], ['sword', 5, 1.6, 'a', 3]), W(['trapper', 4, 2.2, 'a'], ['runner', 10, .7, 'a', 4]),
+      W(['swift', 9, .8, 'a'], ['sword', 6, 1.5, 'a', 3]), W(['croc', 4, 3, 'a'], ['monkey', 4, 1.8, 'a', 5]), W(['runner', 12, .6, 'b'], ['trapper', 5, 1.8, 'a', 3]), W(['toad', 3, 4, 'a'], ['sword', 8, 1.2, 'b', 3]), W(['croc', 5, 2.4, 'b'], ['swift', 10, .7, 'a', 4]),
+      W(['monkey', 8, 1.1, 'b'], ['shield', 3, 2.4, 'a', 2]), W(['toad', 5, 3, 'b'], ['trapper', 7, 1.4, 'a', 3], ['swift', 8, .7, 'b', 10]), W(['croc', 7, 2, 'a'], ['toad', 2, 5, 'b', 6], ['sword', 12, .9, 'b', 4]), W(['snapper', 1, 1, 'a'], ['runner', 16, 1.2, 'b', 10], ['croc', 3, 6, 'b', 18], ['trapper', 6, 2.6, 'b', 30]) ] },
+  mine: { grow: [1.15, .125, 1.8], name: 'The Mine', gold: 330, boss: 'otto', towers: ['bar', 'net', 'ink', 'trap', 'cog', 'moss'], tap: 'cart', tapTurn: .8, turnAt: 7, turn: ['The west wall comes down', 'They are through the old tunnel'],
     line: 'Follow the lamps. Not all of them were lit by us.',
     waves: [
       W(['runner', 12, .8, 'a']), W(['miner', 3, 2.6, 'a'], ['runner', 8, .8, 'a', 4]), W(['sword', 8, 1.3, 'a']), W(['lantern', 1, 1, 'a', 3], ['sword', 6, 1.4, 'a']), W(['sapper', 2, 4, 'a'], ['miner', 4, 2, 'a', 3]),
       W(['moth', 4, 2, 'a'], ['runner', 14, .6, 'a', 3]), W(['shield', 3, 2.4, 'a'], ['lantern', 2, 3, 'a', 2]), W(['miner', 7, 1.3, 'b'], ['sword', 8, 1.1, 'a', 3]), W(['brute', 1, 1, 'a'], ['sapper', 3, 3, 'b', 5]), W(['moth', 7, 1.4, 'b'], ['miner', 6, 1.4, 'a', 3]),
       W(['shield', 5, 1.8, 'b'], ['lantern', 3, 2.4, 'b', 2], ['runner', 16, .5, 'a', 6]), W(['brute', 2, 6, 'a'], ['drummer', 2, 4, 'a', 2], ['sapper', 4, 2.4, 'b', 6]), W(['miner', 12, .9, 'b'], ['moth', 8, 1.2, 'a', 4], ['lantern', 2, 3, 'b', 5]), W(['otto', 1, 1, 'a'], ['miner', 8, 2.2, 'b', 10], ['shield', 5, 3, 'b', 26], ['runner', 20, 1, 'b', 40]) ] },
-  row: { grow: [1.25, .095, 1.75], name: 'Lantern Row', gold: 350, boss: 'vesper', towers: ['bar', 'net', 'ink', 'trap', 'cog', 'moss'], tap: 'rocket', storm: 'gust', turnAt: 7, turn: ['Rain over the festival', 'The wind takes the lamps. Tap a dark tower to light it'],
+  row: { grow: [1.2, .128, 2], name: 'Lantern Row', gold: 350, boss: 'vesper', towers: ['bar', 'net', 'ink', 'trap', 'cog', 'moss'], tap: 'rocket', storm: 'gust', turnAt: 7, turn: ['Rain over the festival', 'The wind takes the lamps. Tap a dark tower to light it'],
     line: 'Everyone wears a mask tonight. That is the trouble.',
     waves: [
       W(['runner', 14, .7, 'a']), W(['kennel', 2, 4, 'a'], ['runner', 6, .9, 'a', 3]), W(['drummer', 1, 1, 'a', 2], ['sword', 9, 1.1, 'a']), W(['swift', 12, .6, 'a']), W(['monkey', 5, 1.5, 'a'], ['shield', 3, 2.4, 'a', 3]),
       W(['moth', 6, 1.6, 'a'], ['kennel', 2, 4, 'a', 4]), W(['blot', 3, 3, 'a'], ['drummer', 1, 1, 'a', 4]), W(['sword', 14, .8, 'b'], ['lantern', 2, 3, 'b', 3]), W(['brute', 2, 5, 'a'], ['swift', 12, .6, 'b', 4]), W(['kennel', 5, 2, 'b'], ['blot', 4, 2.2, 'a', 3]),
       W(['moth', 10, 1.1, 'b'], ['monkey', 7, 1.2, 'a', 3]), W(['shield', 6, 1.6, 'a'], ['drummer', 3, 3, 'a', 2], ['blot', 4, 2.4, 'b', 5]), W(['brute', 3, 5, 'b'], ['lantern', 4, 2.4, 'b', 2], ['runner', 24, .4, 'a', 6]), W(['swift', 20, .4, 'a'], ['kennel', 6, 1.7, 'b', 3], ['goat', 6, 1.4, 'a', 8]), W(['vesper', 1, 1, 'a'], ['moth', 9, 3, 'b', 10], ['sword', 14, 1.4, 'b', 20], ['blot', 5, 3.4, 'a', 34]) ] },
-  keep: { grow: [1.45, .14, 2], name: 'Storm Keep', gold: 380, boss: 'boiler', towers: ['bar', 'net', 'ink', 'trap', 'cog', 'moss'], tap: 'rod', tapTurn: .7, storm: 'bolt', turnAt: 7, turn: ['The storm breaks', 'Lightning walks the walls, and the west road is open'],
+  keep: { grow: [1.33, .165, 2.3], name: 'Storm Keep', gold: 380, boss: 'boiler', towers: ['bar', 'net', 'ink', 'trap', 'cog', 'moss'], tap: 'rod', tapTurn: .7, storm: 'bolt', turnAt: 7, turn: ['The storm breaks', 'Lightning walks the walls, and the west road is open'],
     line: 'The last bridge. Behind it there is only the king.',
     waves: [
       W(['sword', 10, 1.1, 'a']), W(['runner', 18, .5, 'a'], ['trapper', 3, 2, 'a', 4]), W(['goat', 6, 1.4, 'a']), W(['shield', 4, 2, 'a'], ['lantern', 2, 3, 'a', 2]), W(['brute', 1, 1, 'a'], ['swift', 12, .6, 'a', 4]),
