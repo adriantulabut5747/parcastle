@@ -3,7 +3,7 @@
 // it, and the other side plays the turns it is given. Every turn is kept, so a player who drops can come back and
 // catch up, and if the leader drops the other one takes over where they stood. Uses Supabase Realtime broadcast only.
 import { DT } from './sim.js'; import { HEROES } from './data.js'; import { S } from './save.js';
-const URL_ = 'wss://cvdyhnrdmsvydfilberz.supabase.co/realtime/v1/websocket', KEY = 'sb_publishable_S2GsBaezeATRw3AAZCmkvA_UPNByZZN', V = 2; export const TURN = 10, GONE = 7; const LET = 'BCDFGHJKLMNPQRSTVWXZ'; const { min, max } = Math;
+const URL_ = 'wss://cvdyhnrdmsvydfilberz.supabase.co/realtime/v1/websocket', KEY = 'sb_publishable_S2GsBaezeATRw3AAZCmkvA_UPNByZZN', V = 3; export const TURN = 10, GONE = 7; const LET = 'BCDFGHJKLMNPQRSTVWXZ'; const { min, max } = Math;
 const store = { get: (k) => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch { /* private window */ } } };
 // ---- one channel, kept open
 export class Wire {
