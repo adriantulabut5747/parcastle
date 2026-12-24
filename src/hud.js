@@ -1,3 +1,4 @@
+import { SAYS } from './net.js';
 // Everything on top of a battle: gold and lives, heroes and calls, the ring of towers, wave horns, cards, and the fingers that move the camera.
 import { h, pic, sign, btn, rnd, stars, clear } from './dom.js';
 import { TOWERS, TOWER_ORDER, ENEMIES, HEROES, CALLS, MAPS } from './data.js';
@@ -11,6 +12,10 @@ export class Hud {
   constructor(app, B, sim, o) {
     this.app = app; this.B = B; this.s = sim; this.o = o; this.t = 0; this.root = h('div.hud'); app.ui.append(this.root); this.sel = -1; this.hero = -1; this.aim = null; this.pops = []; this.seenNow = new Set(); this.queue = []; this.build(); this.input(); this.fit(1); this.me = o.me ?? -1;
   }
+  // two players: whose hero is whose, a few words to a friend, and what we are waiting for
+  netUi(net) { if (!net) return; this.hs.forEach((q, i) => q.box.classList.toggle('theirs', !this.hx(i))); if (!this.sayB) { const box = h('div.says'); this.sayB = rnd(sign('two', 6.4), () => { if (box.childElementCount) return void clear(box); box.append(...SAYS.map((t, i) => btn(t, () => { net.say(i); clear(box); this.app.snd('ui_pick'); }))); }, { s: 11.6, cls: '.i', title: 'Tell your friend' }); this.root.querySelector('.tr').prepend(this.sayB); this.root.append(box); } }
+  friendSays(i) { this.banner(SAYS[i] || '', 'Your friend', 0); this.app.snd('horn_s'); }
+  wait_(t) { if (this._w === t) return; this._w = t; this.wE?.remove(); this.wE = null; if (t) { this.wE = h('div.waitn', h('span', t)); this.root.append(this.wE); } }
   hx(i) { return this.me < 0 || this.me === i; } // is this hero mine to move
   build() {
     const { s, app } = this, R = this.root; this.eL = h('span', sign('heart', 5.4), h('b.num', '')); this.eG = h('span', sign('coin', 5.4), h('b.num', '')); this.eW = h('span', sign('strong', 5.4), h('b.num', '')); this.hurtE = h('div.hurt'); R.append(this.hurtE, h('div.top', h('div.card.stat', this.eL, this.eG, this.eW)));
