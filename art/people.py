@@ -104,6 +104,29 @@ class Man:
             return W
         s.put(sheet(lambda u, v: np.stack(f(u, v), -1), nu, nv, t), mat, col, w=w, crease=70, col2=col2, pat=pat, **k); return s
 def capebones(y=.62, z=-.13, n=3, d=.17, par='chest', dz=.035): return [(f'cape{i}', par if i == 0 else f'cape{i-1}', (0, y - d * i, z - dz * i)) for i in range(n)]
+def along(pr, a, t0=0., t1=1., n=7, ell=(1, 1), off=0., sm=True):
+    """points and outward directions up a turned shape at angle a: 0 is the foot of the profile, 1 the crown"""
+    C = smooth(np.array(pr, float), 48) if sm else np.concatenate([np.linspace(pr[i], pr[i + 1], 12) for i in range(len(pr) - 1)]); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]; t = np.linspace(t0, t1, n) * L[-1]; r, y = (np.interp(t, L, C[:, k]) for k in (0, 1)); e = L[-1] * .04; dr, dy = (np.interp(t + e, L, C[:, k]) - np.interp(t - e, L, C[:, k]) for k in (0, 1)); N = np.stack([np.sin(a) * dy, -dr, np.cos(a) * dy], 1); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9
+    return np.stack([np.sin(a) * r * ell[0], y, np.cos(a) * r * ell[1]], 1) + N * off, N
+def over(pr, a, t0=0., n=7, t2=None, **k):
+    """the same, up one side, across the crown and down the other"""
+    P, N = along(pr, a, t0, .97, n, **k); Q, M = along(pr, a + PI, t0 if t2 is None else t2, .97, n, **k); return np.vstack([P, Q[::-1]]), np.vstack([N, M[::-1]])
+def rib(s, pr, a, w, t, mat, col, t0=0., n=7, t2=None, bone='head', rivets=0, rc='#a9abb2', ell=(1, 1), sm=True, wear=1.3):
+    """a strap riveted over a helmet"""
+    P, N = over(pr, a, t0, n, t2, ell=ell, sm=sm); s.put(strap(P, N, w, t, 2 * n + 3), mat, col, bone, wear=wear)
+    if rivets and fine(): q = np.linspace(.06, .94, rivets) * (len(P) - 1); [s.put(ball((.011, .011, .011), 2, np.array([np.interp(x, range(len(P)), P[:, k]) for k in range(3)]) + np.array([np.interp(x, range(len(P)), N[:, k]) for k in range(3)]) * t), mat, rc, bone) for x in q]
+def crest(pr, h, t=.05, t0=.3, t2=.3, n=12, amp=.014, ell=(1, 1), sm=True, tooth=0):
+    """a brush of hair standing along the middle of a helmet, front to back"""
+    P, N = over(pr, 0., t0, 9, t2, ell=ell, sm=sm); q = np.linspace(0, 1, len(P)); at = lambda A_, u: np.stack([np.interp(u, q, A_[:, k]) for k in range(3)], -1); f = lambda u, v: at(P, u) + at(N, u) * (v * h * np.clip(np.sin(np.clip(u, .02, .98) * PI), 0, 1) ** .45 * (1 + tooth * np.cos(u * 60)))[..., None]
+    return fuzz(sheet(f, seg(n, 6), 3, t), amp, 22)
+def mane(s, hr, rad=(1.06, 1.05, 1.04), dy=.03, dz=-.045, k=15, amp=.055, tilt=.42, pw=2.25, light=.32, tone='#b08a68', seed=0, end=2.35, bone='head'):
+    """combed hair: locks that part at the crown and fall over the skull, deep between and lit along the top"""
+    c = s.H + A(0, dy, dz); r = s.R * A(*rad); n = seg(96, 26); m = seg(13, 6); th = np.linspace(0, 2 * PI, n + 1); ph = np.linspace(.0, 1, m) ** 1.15 * end + .015; T, F_ = np.meshgrid(th, ph, indexing='xy'); ct, st = np.cos(tilt), np.sin(tilt)
+    lock = lambda t, f: k * (t + .16 * np.sin(2 * t + seed) + .07 * np.sin(5 * t + seed * 2)) / (2 * PI) + .55 * f * np.sin(t + seed) + .22 * np.sin(f * 3.1 + 3 * t); gr = lambda t, f: np.abs(np.sin(PI * lock(t, f))) ** .55 * (.86 + .14 * np.sin(2 * PI * lock(t, f) / 3 + seed)) + .1 * np.abs(np.sin(PI * 3 * lock(t, f)))
+    d = np.stack([np.sin(F_) * np.sin(T), np.cos(F_), np.sin(F_) * np.cos(T)], -1); d = np.stack([d[..., 0], d[..., 1] * ct + d[..., 2] * st, d[..., 2] * ct - d[..., 1] * st], -1); P = d / ((np.abs(d) ** pw).sum(-1, keepdims=True) ** (1 / pw)); rise = np.clip((F_ - .1) / .55, 0, 1); rise = rise * rise * (3 - 2 * rise)
+    P = P * r * (1 + amp * (gr(T, F_) - .8) * rise * (1 if S.Q > .5 else .35))[..., None] + c; M = grid(P, np.stack([T * r[0], F_ * r[0] * 1.1], -1))
+    def pat(V): q = (V - c) / r; q = q / (np.linalg.norm(q, axis=1, keepdims=True) + 1e-9); q = np.stack([q[:, 0], q[:, 1] * ct - q[:, 2] * st, q[:, 2] * ct + q[:, 1] * st], 1); t = np.arctan2(q[:, 0], q[:, 2]) % (2 * PI); f = np.arccos(np.clip(q[:, 1], -1, 1)); return np.clip(gr(t, f) * 1.5 - .55, 0, 1) * np.clip(1.3 - .45 * f, .2, 1)
+    s.put(M, 'hair', mix(hr, '#000000', .3), bone, crease=70, uvrot=True, col2=mix(hr, tone, light), pat=pat, wear=.2); return M
 def curl(p0, d0, L, r, turn=1.5, ax=(1, 0, 0), m=7, tip=.15):
     """a lock of hair or a plume"""
     P = [np.array(p0, float)]; d = np.array(d0, float); d /= np.linalg.norm(d)

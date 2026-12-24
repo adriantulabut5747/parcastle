@@ -135,7 +135,9 @@ def lathe(prof, n=16, ell=(1, 1), fold=None, arc=None, m=None, caps=False, rippl
     y = C[:, 1:2] * np.ones((1, n + 1))
     if ripple: y = y + ripple[1] * np.cos(th * ripple[0])[None] * (1 - t) ** 2
     P = np.stack([np.sin(th)[None] * r * ell[0], y, np.cos(th)[None] * r * ell[1]], -1); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]; UV = np.stack([(th[None] - a0) * C[:, 0].max() * np.ones((m, 1)), L[:, None] * np.ones((1, n + 1))], -1)
-    M = grid(P, UV).flip(); return M
+    M = grid(P, UV).flip()
+    if arc is None and C[-1, 0] < .012 and C[:, 0].max() > .1: l = (L[-1] - L)[:, None]; M.alt = np.stack([np.sin(th)[None] * l, np.cos(th)[None] * l], -1).reshape(-1, 2) # a closed top: the surface laid over it like a sheet, so nothing pinches at the crown
+    return M
 def ring(R, r, n=16, k=6, flat=1., c=(0, 0, 0), ell=(1, 1), arc=None):
     """a band: big radius R, thickness r (radial), flat stretches its height"""
     n = seg(n, 6); k = seg(k, 4); a0, a1 = arc or (0, 2 * PI); a = np.linspace(a0, a1, n + 1); b = np.linspace(0, 2 * PI, k + 1); AA, B = np.meshgrid(a, b, indexing='ij'); q = R + r * np.cos(B)
@@ -218,6 +220,7 @@ class Model:
     def put(s, M, mat, col, bone=None, crease=42, glow=0., vary=.07, grad=None, wear=.5, dens=None, w=None, wind=0., col2=None, pat=None, ao=1., uvrot=None):
         """add a painted piece. col2 with pat(V) in 0..1 paints a second colour; grad=(bottom, top) multiplies by height; w: weights {bone: array}"""
         if not isinstance(M, Mesh): M = join(M)
+        if getattr(M, 'alt', None) is not None and len(M.alt) == len(M.V) and mat in ('iron', 'steel', 'gold', 'cloth', 'leather', 'plain', 'glaze', 'skin', 'quilt'): M.UV = M.alt
         uvrot = mat == 'bark' if uvrot is None else uvrot  # bark runs along the log
         s.parts.append(dict(M=M, mat=mat, col=hexc(col), bone=bone, crease=crease / 180 * PI, glow=glow, vary=vary, grad=grad, wear=wear, dens=(dens or DENS[mat]) * s.dens, w=w, wind=wind, col2=None if col2 is None else hexc(col2), pat=pat, ao=ao, uvrot=uvrot)); return M
     def mark(s, name, p, bone='root'): s.marks[name] = dict(p=[round(float(x), 4) for x in p], b=s.bi[bone])

@@ -298,8 +298,8 @@ def pier():
     """what holds the causeway up: a great arch going down into the spray"""
     m = Prop('pier'); [m.put(box(.8, 7, 2.9, .04, 1, (x, -3.6, 0), 8), 'masonry', '#6f7780', dens=.9, grad=(.45, 1.05), wear=1.) for x in (-1.75, 1.75)]
     for q in (-1, 1):
-        for i in range(9): a = (i / 8 - .5) * PI; m.put(box(.34, .5, .3, .03, 1).move(0, 1.4, 0).rot('z', -a).move(0, -1.75, q * 1.36), 'rock', mix('#98a0a8', '#7a828a', (i % 3) / 3), dens=1.3, wear=1.)
-        for i in range(16): x = -2.0 + i * .2667; t = -1.75 + np.sqrt(max(0, 1.4 ** 2 - min(1.4, abs(x)) ** 2)); m.put(box(.27, -.06 - t + .1, .22, .006, 1, (x, (-.06 + t) / 2, q * 1.3)), 'masonry', KS, dens=1.1, wear=.8)
+        for i in range(13): a = (i / 12 - .5) * PI; key = i == 6; m.put(box(.375, .5 + .16 * key, .32 + .05 * key, .022, 1).warp(lambda V: np.c_[V[:, 0] * (1 + V[:, 1] * .62), V[:, 1:]]).move(0, 1.4 + .06 * key, 0).rot('z', -a).move(0, -1.75, q * 1.36), 'rock', mix('#98a0a8', '#7a828a', (i % 3) / 3), dens=1.3, wear=1.)
+        for i in range(16): x = -2.0 + i * .2667; t = -1.75 + np.sqrt(max(0, 1.4 ** 2 - min(1.4, abs(x)) ** 2)); m.put(box(.27, -.06 - t + .1, .22, .006, 1, (x, (-.06 + t) / 2, q * 1.32)), 'masonry', KS, dens=1.1, wear=.8, ao=.12)
     m.put(box(4.3, .16, 2.86, .012, 1, (0, -.07, 0), 4), 'cobble', '#8b9199', dens=1., wear=.8); m.put(sheet(lambda u, v: np.stack([np.sin((u - .5) * PI) * 1.4, np.cos((u - .5) * PI) * 1.4 - 1.75, (v - .5) * 2.7], -1), 14, 2, .02).flip(), 'masonry', '#4a5058', dens=1.); return m
 def parapet():
     m = Prop('parapet'); m.put(box(1.12, .2, .24, .02, 1, (0, .06, 0)), 'masonry', KS, dens=1.3, wear=1.); m.put(box(1.12, .09, .28, .02, 1, (0, .46, 0)), 'rock', '#98a0a8', dens=1.4, wear=1.); [m.put(lathe([(.05, .15), (.08, .22), (.045, .32), (.06, .42)], 8).move((i - 1.5) * .27, 0, 0), 'rock', '#98a0a8', dens=1.6) for i in range(4)]; m.put(box(.2, .62, .3, .03, 1, (.5, .3, 0)), 'masonry', KS, dens=1.3, wear=1.); m.put(ball((.1, .1, .1), 5, (.5, .68, 0)), 'rock', '#98a0a8'); return m
