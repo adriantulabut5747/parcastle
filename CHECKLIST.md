@@ -10,7 +10,7 @@ The browser used during the night has no 3D. So everything that is a button, a s
 - [x] CHECKLIST.md, docs/decisions.md, docs/research.md, docs/dev.md, docs/ratings.md in the repo
 - [x] Deep research of the real numbers (costs, waves, gold, damage, speeds) written down in docs/research.md
 - [x] Parcade read: CLAUDE.md, heroes, boss kits, files; the five skills
-- [ ] Hourly check carries on from this file; off when finished
+- [~] Hourly check carries on from this file; it turns itself off when the final report says the game is finished
 - [x] Only the parcastle repo touched; no secret keys; no money
 
 ## 1 · Rules in his words
@@ -28,7 +28,7 @@ The browser used during the night has no 3D. So everything that is a button, a s
 - [x] Phone held sideways with touch; upright phone still playable (page turns itself)
 - [x] Computer with a mouse, keyboard shortcuts too
 - [~] 3D diorama from above at an angle; pinch / scroll zoom, drag move, kept inside the map
-- [~] 60 fps aim with 80 enemies on a mid Android: 83 to 95 enemies cost 2 ms of processor and about 500,000 triangles a frame (320,000 on low), measured here; not measured on a phone
+- [~] 60 fps aim with 80 enemies on a mid Android: 84 to 95 enemies cost 2 to 4 ms of processor and 510,000 to 600,000 triangles a frame (320,000 to 410,000 on low), measured here; not measured on a phone
 - [~] Quality lowers itself on weak phones; can be set by hand
 - [x] Small first download, maps loaded when needed: the menu opens after 4.7 MB on a phone, sound and music (2.4 MB) come in behind it
 - [x] Saved on the device; no real money; works after a reload
@@ -46,7 +46,7 @@ The browser used during the night has no 3D. So everything that is a button, a s
 - [x] Calls: reinforcements, rain of arrows
 - [~] HP, damage, armour, magic resistance, slow, stun, flying
 - [x] Every map run automatically hundreds of times; hard but fair; no single tower wins alone; results in docs/balance.md
-- [~] 5 maps x normal, hard challenge, endless
+- [x] 5 maps x normal, hard challenge, endless
 - [x] 3 stars for losing almost no lives; stars buy permanent upgrades
 - [x] Two-player co-op by room code, one hero each, shared gold; a player dropping out and coming back handled
 - [x] Co-op only over Realtime broadcast on `parcastle-` channels, taps and orders only, a few a second
@@ -184,24 +184,24 @@ The browser used during the night has no 3D. So everything that is a button, a s
 
 - [~] Larchfall: mountain village at sunrise; tap: the village bell; halfway: the sun clears the ridge and the high pass opens
 - [x] Larchfall normal: 12+ waves, boss, 3 stars
-- [~] Larchfall hard challenge
-- [~] Larchfall endless, best wave kept
+- [x] Larchfall hard challenge
+- [x] Larchfall endless, best wave kept
 - [~] Rootwater: jungle river, waterfalls, rain; tap: the dam; halfway: the river rises and a south road opens
 - [x] Rootwater normal: 12+ waves, boss, 3 stars
-- [~] Rootwater hard challenge
-- [~] Rootwater endless, best wave kept
+- [x] Rootwater hard challenge
+- [x] Rootwater endless, best wave kept
 - [~] The Mine: tunnels, lanterns, carts across the road; tap: the cart lever; halfway: the west wall comes down
 - [x] The Mine normal: 12+ waves, boss, 3 stars
-- [~] The Mine hard challenge
-- [~] The Mine endless, best wave kept
+- [x] The Mine hard challenge
+- [x] The Mine endless, best wave kept
 - [~] Lantern Row: night festival town, wet streets, fireworks; tap: the rockets; halfway: rain and wind put the lamps out
 - [x] Lantern Row normal: 12+ waves, boss, 3 stars
-- [~] Lantern Row hard challenge
-- [~] Lantern Row endless, best wave kept
+- [x] Lantern Row hard challenge
+- [x] Lantern Row endless, best wave kept
 - [~] Storm Keep: castle bridge under King Henry's palace on the great falls, lightning; tap: the lightning rod; halfway: the storm breaks and the west road opens
 - [x] Storm Keep normal: 12+ waves, boss, 3 stars
-- [~] Storm Keep hard challenge
-- [~] Storm Keep endless, best wave kept
+- [x] Storm Keep hard challenge
+- [x] Storm Keep endless, best wave kept
 - [~] Cliffs, moving water, wind in trees, chimney smoke, birds, villagers, day and weather on every map
 - [~] Nothing flat; no empty backgrounds
 
@@ -238,7 +238,7 @@ The browser used during the night has no 3D. So everything that is a button, a s
 - [x] Medals (achievements) earned by playing
 - [x] Tips while loading
 - [~] Colour-blind safe marks (shape as well as colour)
-- [~] Endless best wave and score
+- [x] Endless best wave and score
 - [x] Two final forms compared before you choose
 - [~] Auto-pause when the tab or phone goes away
 - [~] Idle villagers cheer, run, hide
@@ -265,6 +265,6 @@ The browser used during the night has no 3D. So everything that is a button, a s
 
 - [~] Map 1 with 3 towers, 2 heroes, 6 enemies and its boss at a very high level, live
 - [~] The rest to that same level
-- [~] Played live at phone size and computer size, won and lost, every round
+- [x] Played live at phone size and computer size, won and lost, every round
 - [~] /rate from nothing every round, flaws listed, under 9 fixed or rebuilt
 - [ ] Two full rounds in a row with nothing new

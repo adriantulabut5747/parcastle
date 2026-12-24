@@ -19,7 +19,7 @@ Adrian's own words are in the brief and win over anything here. Everything below
 - Water and ink skills are drawn by their own shader instead of a model, because the modelled waves looked like ice.
 - The fan girls follow the same crowding rule as every other tower. They did not until late in the night, and barracks alone could win the Mine because of it.
 - Each boss gets about three seconds of camera when it enters. A touch anywhere ends it, and that touch does nothing else.
-- Otto, Vesper and the Boiler come in part of the way down the road, because from the edge of the map nobody saw them arrive. Balance was run again after that.
+- Every boss comes in part of the way down the road, or gets up beside it, because from the edge of the map nobody saw them arrive. Balance was run again after that.
 - Crocs leave the walk where the road crosses the pool and swim beside it. They used to swim under the feet of everyone else.
 - The islands between the Mine's roads stand up as ledges of rock, with the tower plots cut into them. Reach and roads did not change.
 - The king's guard camps on the lawns of Storm Keep, and his bridges carry his sign in the paving.

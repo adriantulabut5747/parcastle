@@ -64,7 +64,7 @@ The rule was two full rounds in a row with nothing new. That was not reached: ev
 
 **Middle rounds**
 - Seven final towers hardly looked bigger than level 3. All rebuilt taller and richer.
-- Bosses arrived out of sight. Each has an entrance now, and three start further down the road.
+- Bosses arrived out of sight. Each has an entrance now, and comes in where the camera can meet it.
 - A mistake made during the night threw every figure away and made it again on each frame, so legs stood still. Fixed, and a test now fails if it ever comes back.
 - Losing on endless said the gate held. It says how many waves held.
 - Storm Keep's lawns were bare. The king's guard camps there.
