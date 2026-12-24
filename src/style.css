@@ -56,7 +56,7 @@ h1, h2, h3, .ti { font-family: Tourney, Sora, sans-serif; font-style: italic; fo
 /* the card beside an open ring, and the short list of what each tower is for */
 .info.side { left: var(--ix); top: var(--iy); bottom: auto; width: calc(var(--u) * 68); transform: translateY(-50%); z-index: 6; animation: fade .16s both; } .info.side.lft { transform: translate(-100%, -50%); }
 .leg { display: flex; flex-direction: column; gap: calc(var(--u) * .9); margin-top: calc(var(--u) * .6); } .leg > div { display: flex; align-items: center; gap: calc(var(--u) * 1.4); line-height: 1.15; font-size: calc(var(--u) * 3.15); } .leg b { flex: none; } .leg > .dim { opacity: .6; }
-.hud button { touch-action: none; } .wv .tag { bottom: -22%; }
+.hud button { touch-action: none; } .upx { left: 0; top: 0; pointer-events: none; filter: drop-shadow(0 1px 2px #000) drop-shadow(0 0 3px rgba(0,0,0,.7)); animation: pop .3s both; animation-name: fade; } .wv .tag { bottom: -22%; }
 .tut .btn, .new .btn, .paper .btn:not(.g) { color: #f2e6c8; }
 
 /* whole-pixel frames, so no hair line shows between the nine pieces */
