@@ -241,7 +241,7 @@ if __name__ == '__main__':
     for k, (h, t) in enumerate(R): at[k * N:(k + 1) * N, :N] = np.clip(h, 0, 1) * 255; at[k * N:(k + 1) * N, N:] = np.clip(t, 0, 1) * 255
     # two sheets keep each picture under the 16383 px limit and phones' decode limits
     half = (len(NAMES) + 1) // 2
-    for s, part in enumerate((at[:half * N], at[half * N:])): Image.fromarray(part).save(f'{out}/mat{s}.webp', quality=62, method=6)
+    for s, part in enumerate((at[:half * N], at[half * N:])): I = Image.fromarray(part); I.save(f'{out}/mat{s}.webp', quality=62, method=6); I.resize((I.width // 2, I.height // 2), Image.BOX).save(f'{out}/mat{s}s.webp', quality=66, method=6)
     print(len(NAMES), NAMES, [round(t.mean(), 2) for _, t in R], [os.path.getsize(f'{out}/mat{s}.webp') // 1024 for s in (0, 1)], 'KB')
     if len(sys.argv) > 1:
         c = 9; ims = []

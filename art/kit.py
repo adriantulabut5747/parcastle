@@ -293,9 +293,21 @@ def pack(path, models, extra=None):
     h = json.dumps(head, separators=(',', ':')).encode(); h += b' ' * (-(len(h) + 4) % 4); raw = struct.pack('<I', len(h)) + h + b''.join(blob_); os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, 'wb') as f: f.write(gzip.compress(raw, 9, mtime=0))
     return len(raw), os.path.getsize(path)
+def share_paint(V0, N0, C0, M0, V1, N1, C1, M1):
+    """the light copy wears the paint and soft shade of the full one: every corner takes the average of the nearest full-detail corners of the same stuff"""
+    from scipy.spatial import cKDTree
+    out = np.asarray(C1, float).copy(); k = int(np.clip(round(len(V0) / max(1, len(V1)) * 1.4), 3, 12))
+    for mt in np.unique(M1):
+        a = M0 == mt; b = np.where(M1 == mt)[0]
+        if a.sum() < k: continue
+        d, i = cKDTree(V0[a]).query(V1[b], k=k); n = (N0[a][i] * N1[b][:, None]).sum(-1); w = np.exp(-(d / (d[:, 1:2] + 1e-4)) ** 2 * .35) * (n > .2) + 1e-6
+        out[b] = (np.asarray(C0, float)[a][i] * w[..., None]).sum(1) / w.sum(1)[:, None]
+    return out
 def make(fn, lods=(1., .45), rays=(110, 48), **kw):
     """run a model's recipe once per level of detail"""
     out = []; m = None
     for q, r in zip(lods, rays):
         S.Q = q; m2 = fn(); out.append(m2.build(r, **kw)); m = m or m2
+    a = out[0]
+    for d in out[1:]: q = share_paint(a['V'], a['N'], np.c_[a['C'], a['AO']], a['M'], d['V'], d['N'], np.c_[d['C'], d['AO']], d['M']); d['C'], d['AO'] = q[:, :3], q[:, 3]
     S.Q = 1.; return m, out

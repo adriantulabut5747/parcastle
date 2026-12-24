@@ -58,3 +58,4 @@ h1, h2, h3, .ti { font-family: Tourney, Sora, sans-serif; font-style: italic; fo
 /* a ring of towers takes the floor: what is under it steps back */
 .bl, .pinw, .br { transition: opacity .15s; } .menu .bl, .menu .pinw { opacity: 0; } .menu .bl button, .menu .pinw button { pointer-events: none; }
 @media (max-height: 520px) and (orientation: landscape) { .boss { left: 59.5%; width: 46vw; } .boss .ti { font-size: calc(var(--u) * 5.6); } }
+h2, .ti { white-space: nowrap; }
