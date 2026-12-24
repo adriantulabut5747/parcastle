@@ -8,6 +8,8 @@
 - `src/sim.js` is the whole battle: 30 steps a second, no pictures, the same result every time for the same seed and orders. Co-op sends only orders, so nothing in it may use `Math.random`, `sin`, `cos` or the clock. Use `this.rnd()`, square roots and plain sums.
 - `src/battle.js` watches it and draws: people, towers, things in the air, camera. `places.js` holds what each place does on its own, `pets.js` its animals, `fx.js` the smoke and sparks, `moves.js` every movement.
 - `src/gfx.js` and `shaders.js` draw: many copies of one model at a time, bones in a texture, one map for lamp light, one for still shadows and one for moving ones. `world.js` puts a place together from its two packs.
+- `src/surge.js` is water and ink that run along a road as one body (Harry's tide, King Henry's cataract, Calli's ink, the dam).
+- `src/turn.js` lays the whole page on its side when a phone is held upright, and turns every touch with it, so the game always gets a wide screen.
 - `src/hud.js` is the battle's buttons, `screens.js` every other screen, `lesson.js` the first battle, `net.js` co-op, `audio.js` sound and music, `save.js` what is kept on the device.
 
 ## Art
@@ -28,7 +30,13 @@
 | `node tools/battle.mjs out.jpg map seconds` | a picture of a battle that plays itself |
 | `node tools/skills.mjs dir`, `shots.mjs dir` | every hero skill and every tower at work |
 | `node tools/look.mjs`, `view.mjs` | one model in a studio, one place from any spot |
-| `tools/phone.html` on the live site | the live game at phone size with test buttons; `?n=2` two players, `?w=1440&h=810` a computer |
+| `node tools/lineup.mjs` | people side by side; `UP=1` from the battle's own angle, `TURN=2` turned round |
+| `node tools/walk.mjs dir map "x,z,dist;x,z,dist"` | close looks at a place, as if walking round it |
+| `node tools/viewtest.mjs [maps] [skip]` | whole battles with everything drawn, normal and hard; prints any error |
+| `node tools/limits.mjs [quality]` | every shader against the least that a phone with WebGL 2 must offer |
+| `node tools/foes.mjs`, `happen.mjs`, `raise.mjs` | enemies at work, what changes halfway, towers being built |
+| `node tools/poster.mjs`, `edges.mjs`, `realm.mjs` | the pictures of each place, the far edges of a map, the world map |
+| `tools/phone.html` on the live site | the live game at phone size with test buttons; `?n=2` two players, `?w=1440&h=810` a computer. "A good player" and "a bad player" play the live battle to its end, and any error shows under the buttons |
 
 - `?dev` on the live page puts the game on `window.app`. Where a browser has no 3D it then runs with a still picture, so menus, taps, sound and co-op can still be tried.
 
