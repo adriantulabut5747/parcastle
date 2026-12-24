@@ -37,18 +37,20 @@ def larch(seed=0, h=3.6, gold=1.):
     for i in range(5 if fine() else 3): t = .24 + .62 * i / (4 if fine() else 2); R = (1 - t) ** .8 * h * .085 + .03; m.put(ball((R, h * .10, R), 3, tuple(P(t) + A(0, -.02, 0))).noise(.04, 4, 2, i), 'needles', dk, wind=.3 * t + .1, wear=0, dens=1.5)
     leaves(m, cs, 980, .05, mix(c[0], c[1], .35), mix(c[1], '#ffffff', .12), seed, .7, .5); return m
 def pine(seed=0, h=4., snow=0.):
-    """dark firs: skirts of needles, each cut into hanging fingers"""
-    r = np.random.default_rng(seed + 50); m = Prop(f'pine{seed}' + ('s' if snow else '')); m.put(tube([A(0, -.05, 0), A(0, h * .5, 0), A(0, h * .97, 0)], [.13, .08, .01], 8, 5), 'bark', '#4d392a', uvrot=True, dens=.7, wind=lambda V: np.clip(V[:, 1] / h, 0, 1) ** 2 * .3); T = 8
+    """dark firs: boughs in rings that lift, bend and hang at the tip, each cut into fingers of needles, over a dark heart"""
+    r = np.random.default_rng(seed + 50); m = Prop(f'pine{seed}' + ('s' if snow else '')); m.put(tube([A(0, -.05, 0), A(0, h * .5, 0), A(0, h * .97, 0)], [.15, .09, .012], 8, 5), 'bark', '#4d392a', uvrot=True, dens=.7, wind=lambda V: np.clip(V[:, 1] / h, 0, 1) ** 2 * .3)
+    m.put(tube([A(0, h * .16, 0), A(0, h * .3, 0), A(0, h * .92, 0)], [.05, h * .115, .02], 9 if fine() else 6, 4), 'needles', '#1a3325' if not snow else '#31483a', wear=0, vary=.1, dens=2.4, wind=lambda V: np.clip(V[:, 1] / h, 0, 1) ** 2 * .3)
+    lo, hi = ('#143023', '#5f8a4a') if not snow else ('#27402f', '#f2f6fa'); BV, BU, BC, BF = [], [], [], []; nb0 = 0; T = 13 if fine() else 9
     for i in range(T):
-        t = i / (T - 1); y = h * (.17 + .74 * t ** .94); R = h * .235 * (1 - t) ** .82 + .10; H = h * .19 * (1 - t * .45); n = max(6, int((13 - 5 * t) * S.Q)); th = np.linspace(0, 2 * PI, n * 2 + 1); ph = r.random() * 6; k = 4 if fine() else 3; rows = []; uv = []
-        for j in range(k):
-            q = j / (k - 1); tip = np.where(np.arange(n * 2 + 1) % 2 == 0, 1., .66 + .1 * np.sin(th * 3 + ph)); rr = (q ** .8) * R * (1 - q ** 3 * (1 - tip)) * (1 + .07 * np.sin(th * 4 + ph)); yy = y + H * (1 - q) - q ** 2.4 * H * .34 * tip + (.05 * np.sin(th * 5 + ph)) * q; rows.append(np.stack([np.sin(th + ph) * rr, yy, np.cos(th + ph) * rr], 1)); uv.append(np.stack([q * R * 1.2 + 0 * th, th * R], 1))
-        G_ = np.stack(rows); M = grid(G_, np.stack(uv)); 
-        if (fnorm(M.V, M.F)[:, 1]).sum() < 0: M.flip()
-        und = M.copy().flip(); und.V = und.V * A(.96, 1, .96) - A(0, .035, 0); hy = lambda V, y=y, H=H: np.clip((np.hypot(V[:, 0], V[:, 2]) / R) ** 1.5, 0, 1)
-        if snow: m.put(M, 'needles', '#27402f', col2='#eef3f8', pat=lambda V, f=hy: np.clip(f(V) * 1.2 - .05 + .5 * noise3(V, 6, i), 0, 1) * snow, wind=lambda V, t=t: .12 + .4 * t * np.ones(len(V)) + .25 * hy(V), wear=0, crease=80, dens=2, vary=.05)
-        else: m.put(M, 'needles', '#1c332a', col2='#567a48', pat=lambda V, f=hy: f(V) ** 2.4 * .75, wind=lambda V, t=t: .12 + .4 * t * np.ones(len(V)) + .25 * hy(V), wear=0, crease=80, dens=2)
-        m.put(und, 'needles', '#13241c', wind=lambda V, t=t: .12 + .4 * t * np.ones(len(V)) + .25 * hy(V), wear=0, crease=80, dens=2, vary=0)
+        q = i / (T - 1); t = .14 + .80 * q; R = (1 - t) ** .86 * h * .30 + .08; nb = max(5, int((10 if fine() else 7) - 3 * q))
+        for j in range(nb):
+            a = i * 1.17 + j * 2 * PI / nb + r.normal() * .12; L = R * r.uniform(.86, 1.12); w = L * (.70 if fine() else .98) + .07; nv = 9 if fine() else 5; v = np.linspace(0, 1, nv)[:, None]; u = np.linspace(-1, 1, 4 if fine() else 3)[None]; wd = w * np.sin(np.clip(v * .84 + .16, 0, 1) * PI) ** .55 * np.where(np.arange(nv)[:, None] % 2 == 0, 1., .5) * (1 - .9 * (v == 1)); up_ = .16 * L * np.sin(v * PI) - .46 * L * v ** 2. - np.abs(u) ** 1.5 * wd * .62
+            x = u * wd * .5; z = v * L - np.abs(u) * .16 * L * (v > 0); y0 = t * h + r.normal() * .02; X = np.stack([np.sin(a) * z + np.cos(a) * x, y0 + up_, np.cos(a) * z - np.sin(a) * x], -1); BV.append(X); g_ = np.clip(v ** 1.3 * (.86 + .3 * np.abs(u)) + r.normal() * .10, 0, 1) * np.ones_like(x); BC.append(np.clip(g_ * 1.5 * snow - .2 * np.abs(u), 0, 1) if snow else g_ * .85); BU.append(np.stack([v * L * np.ones_like(x), x], -1))
+    Ms = [grid(X, U) for X, U in zip(BV, BU)]
+    for M_ in Ms:
+        if fnorm(M_.V, M_.F)[:, 1].sum() < 0: M_.flip()
+    M = join(Ms); cv = np.concatenate([C_.ravel() for C_ in BC]); WD = lambda V: .1 + .4 * np.clip(V[:, 1] / h, 0, 1) + .2 * np.clip(np.hypot(V[:, 0], V[:, 2]) / (h * .3), 0, 1); m.put(M, 'needles', lo, col2=hi, pat=None, wind=WD, wear=0, crease=80, dens=2.4, vary=.08); m.parts[-1]['cv'] = cv
+    if fine(): U_ = M.copy().flip(); U_.V = U_.V - A(0, .02, 0); m.put(U_, 'needles', '#12241b', wind=WD, wear=0, crease=80, dens=2.4, vary=0)
     return m
 def bush(seed=0, col=('#3f5a26', '#86a340'), berry=None):
     r = np.random.default_rng(seed + 90); m = Prop(f'bush{seed}'); cs = [((r.normal() * .16, .17 + r.random() * .1, r.normal() * .16), (r.uniform(.17, .27),) * 3) for _ in range(5)]; m.put(blob([(c[0], c[1][0] * .72) for c in cs], .07, .08), 'moss', mix(col[0], '#000000', .45), wear=0, wind=.15); leaves(m, cs, 330, .055, col[0], col[1], seed, .45, .6)
