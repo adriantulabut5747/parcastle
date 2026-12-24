@@ -1,6 +1,6 @@
 # Balance
 
-A player made of rules (`tools/bot.mjs`) played every place, mode and one-tower-only plan: 1,600 battles in the last run (Dec 24), about 6,000 through the night while the numbers were being set. The same rules run the game on the phone, so a battle here is a battle there.
+A player made of rules (`tools/bot.mjs`) played every place, mode and one-tower-only plan: 1,600 battles in the last run (Dec 24), about 8,000 through the night while the numbers were being set. The same rules run the game on the phone, so a battle here is a battle there.
 
 - **Plays very well:** acts twice a second, picks towers for what is coming, uses every hero skill, call and tap in time.
 - **Plays all right:** acts every two seconds, loose choices, uses half of what it has.
@@ -20,15 +20,15 @@ Share of battles won, how many were played, and lives left in the ones won (20 t
 | Ink Lanterns only | 25% of 20, 13 lives | 0% of 20 | 0% of 20 | 0% of 20 | 0% of 20 |
 | Moss Shrines only | 15% of 20, 3 lives | 0% of 20 | 0% of 20 | 0% of 20 | 0% of 20 |
 | Trapper Camps only | 30% of 20, 2 lives | 0% of 20 | 0% of 20 | 0% of 20 | 0% of 20 |
-| Barracks only | 35% of 20, 16 lives | 0% of 20 | 40% of 20, 15 lives | 15% of 20, 8 lives | 5% of 20, 2 lives |
+| Barracks only | 25% of 20, 6 lives | 0% of 20 | 0% of 20 | 0% of 20 | 0% of 20 |
 
 Upgrades bought before each battle: none at Larchfall, then 3, 6, 8 and 11 stars' worth, and 13 on hard and endless.
 
 ## What keeps one tower from winning alone
 
 - A tower of a kind you already have costs 15% more for each one standing.
-- From the third of a kind on they get in each other's way: every one of that kind works a fifth slower for each extra, barracks three tenths. The build ring says so before you buy.
-- Barracks alone still hold the Mine four times in ten and Larchfall one in three, for a player who never makes a mistake and uses both heroes, the villagers and the arrows on time.
+- From the third of a kind on they get in each other's way: every one of that kind works a fifth slower for each extra, barracks a third. The build ring says so before you buy.
+- One kind alone now holds only Larchfall, the first and gentlest place, and no more than three times in ten, for a player who never makes a mistake and uses both heroes, the villagers and the arrows on time. Everywhere else it always loses.
 
 ## The dials (all in `src/data.js`)
 
