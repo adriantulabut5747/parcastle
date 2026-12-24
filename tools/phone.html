@@ -9,8 +9,8 @@ const A = () => F[0].contentWindow.app, H = () => A().hud, s = () => A().sim, S 
 const step = (k) => { for (let i = 0; i < k * 30 && !s().over; i++) s().step(); s().ev.length = 0; };
 const T = ['bar', 'net', 'ink', 'trap', 'cog', 'moss'];
 const go = {
-  'all stars': () => { const z = S(); for (const m of ['larchfall', 'rootwater', 'mine', 'row', 'keep']) z.maps[m] = { normal: 3, hard: 1, endless: 21 }; z.taught = 1; A().go('map'); },
-  'three stars': () => { const z = S(); z.maps.larchfall = { normal: 3 }; z.taught = 1; A().go('map'); },
+  'all stars': () => { const z = S(); for (const m of ['larchfall', 'rootwater', 'mine', 'row', 'keep']) z.maps[m] = { normal: 3, hard: 1, endless: 21 }; z.lesson = 1; A().go('map'); },
+  'three stars': () => { const z = S(); z.maps.larchfall = { normal: 3 }; z.lesson = 1; A().go('map'); },
   'build menu': () => H().buildMenu(4), 'press first': () => { H().mouse = false; H().menuE.querySelector('button').click(); }, 'press last': () => { const b = H().menuE.querySelectorAll('button'); b[b.length - 1].click(); },
   'towers up': () => { s().gold = 9999; s().towers.forEach((t, i) => { s().cmd({ c: 'build', i, k: T[i % 6] }); if (i > 2) { s().cmd({ c: 'up', i }); s().cmd({ c: 'up', i }); } if (i > 6) s().cmd({ c: 'up', i, b: i % 2 ? 'a' : 'b' }); }); }, 'tower menu': () => H().towerMenu(1), 'last tower menu': () => H().towerMenu(3), 'final tower menu': () => H().towerMenu(7),
   'next wave': () => H().next(), 'on 10 s': () => step(10), 'on 60 s': () => step(60), 'boss': () => { s().wn = s().waves.length - 2; s().wait = 0; s().q = []; s().E.length = 0; s().call(); }, 'halfway': () => { s().wn = 5; s().q = []; s().E.length = 0; s().call(); },

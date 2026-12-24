@@ -79,14 +79,14 @@ export const LV = { max: 10, hp: .11, dmg: .10, xp: (l) => 60 + l * 55 + l * l *
 export const CALLS = { men: { name: 'Reinforcements', cd: 15, n: 2, hp: 60, dmg: [3, 6], t: 18, text: 'Two villagers take up what they have and stand where you point.' }, rain: { name: 'Rain of Arrows', cd: 55, r: 1.9, waves: 6, dmg: [16, 24], text: 'Every bow on the wall lets go at once.' } };
 // ---------------------------------------------------------------- star upgrades: eight lines of four
 export const UPS = {
-  net: { name: 'Nets', it: [['Longer Cast', 'Net Posts reach 10% further'], ['Wet Rope', 'Nets slow a little more'], ['Lead Weights', 'Nets hit 15% harder'], ['Double Throw', 'One net in five is two']] },
-  trap: { name: 'Traps', it: [['Oiled Springs', 'Traps are set 15% faster'], ['Spare Jaws', 'One more trap can wait'], ['Filed Teeth', 'Traps hit 20% harder'], ['Rust', 'Trapped ones lose armour']] },
-  bar: { name: 'Soldiers', it: [['Hard Bread', 'Soldiers have 15% more health'], ['Better Boots', 'They come back sooner'], ['Good Steel', 'They hit 20% harder'], ['Hold the Line', 'They heal while they stand']] },
-  moss: { name: 'Stone', it: [['Wide Burst', 'Boulders burst 12% wider'], ['Old Granite', 'They hit 12% harder'], ['Shiver', 'They slow whoever they hit'], ['Aftershock', 'One in four bursts again']] },
-  cog: { name: 'Machines', it: [['True Gears', 'Cog Towers work 10% faster'], ['One More Bounce', 'Cogs reach one more'], ['Hot Oil', 'Cogs ignore a quarter of armour'], ['Spare Parts', 'Cog Towers cost 10% less']] },
-  ink: { name: 'Ink', it: [['Clear Glass', 'Ink Lanterns reach 10% further'], ['Dark Ink', 'Ink hits 12% harder'], ['Stain', 'Ink slows'], ['Second Page', 'One bolt in six is free and double']] },
-  call: { name: 'Calls', it: [['Quick Horn', 'Reinforcements come 3 s sooner'], ['Pitchforks', 'Villagers are half again as strong'], ['More Bows', 'Rain of Arrows lasts longer'], ['Third Man', 'Three villagers come']] },
-  hero: { name: 'Heroes', it: [['Old Stories', 'Heroes learn 20% faster'], ['Iron Rations', 'Heroes have 12% more health'], ['Whetstone', 'Heroes hit 12% harder'], ['Second Wind', 'Heroes come back 30% sooner']] },
+  net: { name: 'Nets', it: [['Longer Cast', 'Net Posts reach 10% further', 'reach'], ['Wet Rope', 'Nets slow a little more', 'rope'], ['Lead Weights', 'Nets hit 15% harder', 'weight'], ['Double Throw', 'One net in five is two', 'twonets']] },
+  trap: { name: 'Traps', it: [['Oiled Springs', 'Traps are set 15% faster', 'spring'], ['Spare Jaws', 'One more trap can wait', 'traps'], ['Filed Teeth', 'Traps hit 20% harder', 'teeth'], ['Rust', 'Trapped ones lose armour', 'rust']] },
+  bar: { name: 'Soldiers', it: [['Hard Bread', 'Soldiers have 15% more health', 'bread'], ['Better Boots', 'They come back sooner', 'boot'], ['Good Steel', 'They hit 20% harder', 'sword'], ['Hold the Line', 'They heal while they stand', 'line']] },
+  moss: { name: 'Stone', it: [['Wide Burst', 'Boulders burst 12% wider', 'burst'], ['Old Granite', 'They hit 12% harder', 'rock'], ['Shiver', 'They slow whoever they hit', 'shiver'], ['Aftershock', 'One in four bursts again', 'after']] },
+  cog: { name: 'Machines', it: [['True Gears', 'Cog Towers work 10% faster', 'gear'], ['One More Bounce', 'Cogs reach one more', 'bounce'], ['Hot Oil', 'Cogs ignore a quarter of armour', 'oil'], ['Spare Parts', 'Cog Towers cost 10% less', 'parts']] },
+  ink: { name: 'Ink', it: [['Clear Glass', 'Ink Lanterns reach 10% further', 'glass'], ['Dark Ink', 'Ink hits 12% harder', 'drop'], ['Stain', 'Ink slows', 'stain'], ['Second Page', 'One bolt in six is free and double', 'page']] },
+  call: { name: 'Calls', it: [['Quick Horn', 'Reinforcements come 3 s sooner', 'horn'], ['Pitchforks', 'Villagers are half again as strong', 'fork'], ['More Bows', 'Rain of Arrows lasts longer', 'bow'], ['Third Man', 'Three villagers come', 'third']] },
+  hero: { name: 'Heroes', it: [['Old Stories', 'Heroes learn 20% faster', 'book'], ['Iron Rations', 'Heroes have 12% more health', 'ration'], ['Whetstone', 'Heroes hit 12% harder', 'whet'], ['Second Wind', 'Heroes come back 30% sooner', 'wing']] },
 };
 export const UP_COST = [1, 1, 1, 2];
 // ---------------------------------------------------------------- places and their waves: [who, how many, seconds between, road, seconds to wait first]

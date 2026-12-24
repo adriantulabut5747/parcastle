@@ -19,7 +19,7 @@ export class App {
     const rest = [...FRIENDS]; for (const k of rest) await pack(k).catch(() => {});
   }
   maxRatio() { const d = devicePixelRatio || 1; const cap = [1, 1.35, 1.6, 2][this.q]; return min(d, cap) * (S.set.q === 'auto' ? this.rk ?? 1 : 1); }
-  resize() { const w = innerWidth, H = innerHeight; if (!w || !H) return; this.G.resize(w, H, this.maxRatio()); this.u = parseFloat(getComputedStyle(this.ui).fontSize) / 3.3 || 4; if (this.hud) this.hud.fit(); }
+  resize() { const w = innerWidth, H = innerHeight; if (!w || !H) return; setTimeout(() => this.cur?._size?.(), 0); this.G.resize(w, H, this.maxRatio()); this.u = parseFloat(getComputedStyle(this.ui).fontSize) / 3.3 || 4; if (this.hud) this.hud.fit(); }
   applySet(q) { this.snds.set(S.set); if (this.B) this.B.o.noShake = !S.set.shake; if (q) { const want = S.set.q === 'auto' ? S.autoQ ?? (this.mobile ? 1 : 2) : S.set.q; if (want !== this.q) { this.reQ = want; } this.rk = 1; this.resize(); } }
   // ---------------------------------------------------------------- the place behind the menus
   async world(map) { if (this.W?.name === map && !this.reQ) return this.W; const q = this.reQ; this.B?.free(); this.B = null; this.W?.dispose(); this.W = null; if (q !== undefined && q !== null) { this.q = q; this.reQ = null; this.G.setQuality(q); this.G.resize(innerWidth, innerHeight, this.maxRatio()); const s = await A.loadSurfaces(q > 1 ? 512 : 256); this.G.U.tM.value.dispose(); this.G.U.tM.value = s; } this.W = await new World(this.G).load(map); return this.W; }
