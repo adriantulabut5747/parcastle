@@ -33,7 +33,7 @@ add('clang', lambda r: m(N(.6), (metal(r, 620, .13, .7), 0, .8), (thump(r, 140, 
 add('fan', lambda r: m(N(.6), *[(swish(r, 1500, 4200, .11, 2.4), i * .075, .8 - i * .12) for i in range(4)], (metal(r, 2600, .08), 0, .25)), 2)
 add('hurt', lambda r: m(N(.35), (thump(r, 130, .05), 0, 1), (burst(r, 1300, 400, .03), 0, .7), (voice(r, curve(N(.16), 170, 120), [(620, 480, 1), (1100, 900, .5)], breath=.3), .01, .5)), 3)
 add('poof', lambda r: m(N(.9), (burst(r, 1700, 240, .16, .8), 0, 1), (swish(r, 900, 300, .5, .8, .2, .3), 0, .7), (thump(r, 90, .07), 0, .6)), 2)
-add('warn', lambda r: room(m(N(.9), (skin(r, 62, .3), 0, 1), (skin(r, 62, .3), .22, 1), (saw(curve(N(.7), 73, 78), 14) * adsr(N(.7), .1, .4) * .5, 0, .5)), 1., .3, 1600, r), 1, .75)
+add('warn', lambda r: room(m(N(.9), (skin(r, 62, .3), 0, 1), (skin(r, 62, .3), .22, 1), (saw(curve(N(.7), 73, 78), 14) * adsr(N(.7), .1, .4) * .5, 0, .5), (skin(r, 205, .1, .9), 0, .8), (skin(r, 205, .1, .9), .22, .9), (saw(curve(N(.7), 219, 233), 12) * adsr(N(.7), .12, .4) * .5, .02, .5)), 1., .3, 1600, r), 1, .75)
 def skin(r, f=80, d=.25, slap=.5): n = N(d * 5); return modes(n, r.j(f, .02), SKIN, d, [1, .7, .5, .35, .3, .2, .15], r, bend=.12) * .9 + burst(r, 2200, 300, .02, 1, n) * slap
 def horn_(r, notes, br=1., dur=None):
     tot = sum(d for _, d in notes) + .5; o = np.zeros(N(tot)); at = 0.
@@ -63,7 +63,7 @@ add('die_man', lambda r: die(r, r.u(120, 185), [(r.u(560, 760), 420, 1), (r.u(10
 add('thud', lambda r: m(N(.4), (thump(r, 85, .08), 0, 1.2), (burst(r, 700, 200, .04), 0, .8), (grains(r, .15, 5, (400, 1200)), .02, .4)), 3, .7); add('fall', lambda r: m(N(.7), (die(r, r.u(130, 170), [(600, 420, 1), (1100, 850, .5)], .3), 0, .8), (metal(r, 700, .1), .24, .4), (thump(r, 85, .08), .26, .9)), 2, .6)
 add('herofall', lambda r: room(m(N(1.6), (skin(r, 58, .4), 0, 1), (modes(N(1.4), 146.8, [1, 1.19, 1.5, 2], .5, r=r), 0, .4), (modes(N(1.4), 138.6, [1, 1.19, 1.5, 2], .5, r=r), .22, .4), (metal(r, 520, .2), .02, .4)), 1.6, .4, 2400, r), 1, .85); add('bossdie', lambda r: room(m(N(3), (boom(r, 1.6), 0, 1), (boom(r, 1.2), .5, .8), (boom(r, 1.5), 1., 1), (roar(r, 60, 1.6), 0, .7)), 2., .35, 2000, r), 1, .98, .45)
 # ---- the road and its machines
-add('coins', lambda r: m(N(.7), *[(modes(N(.3), r.u(2600, 4200), [1, 1.51, 2.2], .06, r=r), i * r.u(.03, .07), .5) for i in range(7)]), 2, .55); add('leak', lambda r: room(m(N(1.4), (skin(r, 52, .4), 0, 1.2), (horn_(r, [(110, .3), (103.8, .5)], .7), .02, .6), (wood(r, 100, .1), 0, .6)), 1.2, .3, 1800, r), 1, .9)
+add('coins', lambda r: m(N(.7), *[(modes(N(.3), r.u(2600, 4200), [1, 1.51, 2.2], .06, r=r), i * r.u(.03, .07), .5) for i in range(7)]), 2, .55); add('leak', lambda r: room(m(N(1.4), (skin(r, 52, .4), 0, 1.2), (horn_(r, [(110, .3), (103.8, .5)], .7), .02, .6), (horn_(r, [(330, .3), (311, .6)], .9), .02, .75), (metal(r, 470, .3), 0, .5), (wood(r, 300, .06), 0, .8)), 1.2, .3, 1800, r), 1, .9)
 add('net', lambda r: m(N(.5), (swish(r, 500, 1300, .16, 1.1, .3), 0, .8), (grains(r, .2, 16, (300, 1100), (.005, .015)), .06, .8), (thump(r, 120, .04), .08, .7)), 3, .65); add('roots', lambda r: m(N(1), *[(voice(r, curve(N(.4), r.u(38, 60), r.u(60, 90)), [(300, 520, 1), (900, 1200, .5)], breath=.05, rough=1.2, q=12), i * .09, .6) for i in range(4)], (grains(r, .6, 26, (400, 1500), (.006, .02), 0), 0, .8)), 2)
 add('crash', lambda r: m(N(.9), (stone(r, 1.4, 16), 0, 1.1), (thump(r, 76, .14), 0, 1.2), (grains(r, .6, 18, (500, 2200), (.006, .02)), .05, .6)), 4, .85, .36); add('cogh', lambda r: m(N(.5), (metal(r, r.u(1300, 1900), .07), 0, .8), (wood(r, 260, .025), 0, .6)), 4, .6)
 def zap(r, d=.4): n = N(d); g = (np.abs(lp(r.noise(n), 90)) * 9) ** 2; return m(N(d + .3), (hp(r.noise(n), 1400) * np.minimum(g, 1.6) * dec(n, d * .42), 0, 1), (saw(np.full(n, r.j(118)), 40) * dec(n, d * .3) * np.minimum(g, 1), 0, .5), (click(r, 6000, .006), 0, 1.5), (burst(r, 3500, 300, .05), 0, .8))
@@ -104,13 +104,19 @@ add('yap', lambda r: m(N(.62), *[(drive(voice(r, curve(N(.13), 300, 520, 390, 24
 # ---- how it ends
 add('win', lambda r: room(m(N(4.2), (horn_(r, [(293.7, .2), (293.7, .2), (293.7, .2), (440, .8), (392, .3), (440, .3), (587.3, 1.4)], 1.), 0, .8), (horn_(r, [(220, .6), (293.7, .8), (246.9, .6), (370, 1.4)], .9), 0, .6), (horn_(r, [(146.8, .6), (146.8, .8), (196, .6), (146.8, 1.4)], .9), 0, .7), *[(skin(r, 62, .4, .7), t, .8) for t in (0, .2, .4, .6, 1.4, 1.7, 2.)], (chime(r, [587, 740, 880, 1175, 1480], .07, .5), 2., .5)), 2., .4, 4500, r), 1, .85, .32)
 add('lose', lambda r: room(m(N(4), (horn_(r, [(220, .6), (207.7, .6), (174.6, .6), (146.8, 1.6)], .6), 0, .8), (horn_(r, [(146.8, .6), (138.6, .6), (116.5, .6), (110, 1.6)], .5), 0, .7), (skin(r, 50, .6), 0, 1), (skin(r, 50, .6), 1.8, 1)), 2.4, .5, 2200, r), 1, .8, .3)
+def carry(x, want=.46):
+    """a phone's speaker plays almost nothing under 350 Hz: give a deep sound the overtones that let the ear hear it there"""
+    X = np.abs(np.fft.rfft(x)) ** 2; f = np.fft.rfftfreq(len(x), 1 / SR); have = X[f > 350].sum() / X.sum()
+    if have >= want: return x
+    lo = lp(x, 240); pk = np.abs(lo).max() + 1e-9; h = np.tanh(lo / pk * 5 + .55) - np.tanh(.55); h = lp(hp(hp(h, 330), 330), 1500); H = np.abs(np.fft.rfft(h)) ** 2; need = max(0, (want * X.sum() - X[f > 350].sum()) / (H[f > 350].sum() + 1e-9)) / (1 - want)
+    return x + h * np.sqrt(need)
 if __name__ == '__main__':
     import lameenc
     only = sys.argv[1:]; out = [np.zeros(N(.1))]; at = N(.1); tab = {}
     for name, (f, n, peak, rms) in S.items():
         if only and name not in only: continue
         L = []
-        for k in range(n): x = level(trim(f(R(zlib.crc32(f'{name}{k}'.encode())))), peak, rms); L.append([round(at / SR, 4), round(len(x) / SR, 3)]); out += [x, np.zeros(N(.07))]; at += len(x) + N(.07)
+        for k in range(n): x = level(carry(trim(f(R(zlib.crc32(f'{name}{k}'.encode()))))), peak, rms); L.append([round(at / SR, 4), round(len(x) / SR, 3)]); out += [x, np.zeros(N(.07))]; at += len(x) + N(.07)
         tab[name] = L
     a = np.concatenate(out); pcm = (np.clip(a, -1, 1) * 32767).astype('<i2')
     if only:
