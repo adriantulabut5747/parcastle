@@ -66,10 +66,12 @@ export class App {
   }
   // ---------------------------------------------------------------- the clock
   frame(now) {
-    requestAnimationFrame((t) => this.frame(t)); const raw = (now - this.last) / 1000; let dt = min(.1, raw); this.last = now; if (!(dt > 0) || document.hidden) return; this.adapt(raw); const B = this.B; if (!B) return;
+    requestAnimationFrame((t) => this.frame(t)); if (this.idle_(now)) return; const raw = (now - this.last) / 1000; let dt = min(.1, raw); this.last = now; if (!(dt > 0) || document.hidden) return; this.adapt(raw); const B = this.B; if (!B) return;
     try { if (this.sim && (this.screen === 'battle')) { if (this.paused) { B.update(0, this.acc / DT); } else { if (this.slow > 0) this.slow -= dt; const k = this.net ? TEMPO : this.slow > 0 ? .35 : this.sp > 1 ? 2.5 : TEMPO; // a boss falls slowly
         if (this.net) this.net.pump(dt * TEMPO); else { this.acc += min(dt, .07) * k; let n = 0; while (this.acc >= DT && n++ < 6) { this.sim.step(); this.acc -= DT; this.les?.step?.(); } if (this.acc > DT) this.acc = DT; } B.turnStep(dt * k); B.update(min(dt, .07) * k, min(1, this.acc / DT)); this.hud?.update(dt); } this.snds.tick(dt); } else { const v = B.view; if (v && this.vw === 'home') { const t = now / 1000, V = (STAGE[this.W.name] || STAGE.larchfall).home; v.p[0] = V.p[0] + sin(t * .11) * 1.1; v.p[1] = V.p[1] + sin(t * .17) * .25; v.l[0] = V.l[0] + sin(t * .09) * .5; } B.update(dt, 1); this.snds.tick(dt); } } catch (e) { if (this.err++ < 5) console.error(e); }
   }
+  // a screen that asks for 120 pictures a second gets every other one: the eye keeps 60, the battery keeps the rest
+  idle_(now) { const h = (this.hz ??= { t: now, n: 0, k: 0, by: 1 }); h.n++; h.k++; if (now - h.t >= 1000) { const r = h.n / (now - h.t) * 1000; if (r > 105) h.by = max(h.by, round(r / 60)); h.t = now; h.n = 0; } return h.k % h.by !== 0; }
   // if the phone cannot keep up, draw fewer dots; if even that is not enough, simpler light next time
   redraw() { const k = this.screen === 'result' ? 'map' : this.screen; this.go(k, k === 'book' ? this.tab : k === this.screen ? this.go0 : undefined); } // the same screen, drawn anew
   // a second at a time: slow means one step barer at once (more if very slow). If two steps bought next to nothing, the picture was not what held it back

@@ -3,7 +3,7 @@ import { pt } from './turn.js'; import { h, btn, clear } from './dom.js'; import
 const ST = [
   { see: 5, at: (L) => L.spot(5), text: 'This ring of stones is an empty plot. Tap it.', ok: (L) => L.hud.menuE && !L.s.towers[L.hud.sel]?.k && ((L.a = L.hud.sel), (L.b = L.a === 3 ? 5 : 3), 1) },
   { only: 'bar', at: (L) => (L.free() ? L.item('Barracks') : L.spot(L.a)), text: 'Tap the Barracks. Three soldiers will hold the road.', ok: (L) => L.s.towers.some((t) => t.k === 'bar') && ((L.a = L.s.towers.findIndex((t) => t.k === 'bar')), (L.b = L.a === 3 ? 5 : 3), 1) },
-  { see: 3, only: 'net', at: (L) => (L.free() ? L.item('Net Post') : L.spot(L.b)), text: 'Now tap this plot and choose the Net Post. Nets slow a whole group.', ok: (L) => { const T = L.s.towers.find((t) => t.k === 'net'); if (T) L.b = T.i; return T; } },
+  { see: 3, only: 'net', at: (L) => (L.free() ? L.item('Net Post') : L.spot(L.b)), text: (L) => (L.free() ? 'Choose the Net Post. Nets slow a whole group.' : 'Now tap this plot, for a tower that helps them.'), ok: (L) => { const T = L.s.towers.find((t) => t.k === 'net'); if (T) L.b = T.i; return T; } },
   { see: 'horn', at: (L) => L.horn(), text: 'Tap the horn and the first ones come.', ok: (L) => L.s.wn >= 0 },
   { see: 'hero', at: (L) => (L.hud.hero === 0 ? L.near() : L.hero(0)), text: (L) => (L.hud.hero === 0 ? 'Now tap the road beside your soldiers.' : 'This is the Sniper. Tap the picture, then tap the road beside your soldiers.'), ok: (L) => L.s.H[0].ord },
   { at: (L) => L.skill(0), text: 'A skill that glows is ready. Tap it: Long Shot goes through everyone on the road.', ok: (L) => L.cast, wait: (L) => L.s.E.length > 1 },
@@ -13,7 +13,7 @@ const ST = [
 ];
 export class Lesson {
   constructor(app, hud, s) { this.app = app; this.hud = hud; this.s = s; this.i = -1; this.box = h('div.tut.paper.rise', { style: 'left:50%;translate:-50% 0;top:calc(var(--u)*3 + var(--st))' }); this.sp = h('div.spot'); hud.root.append(this.sp, this.box); this.next(); const c = app.cmd.bind(app); app.cmd = (o) => { const r = c(o); if (r !== false) { if (o.c === 'cast') this.cast = 1; if (o.c === 'men') this.men = 1; } return r; }; this.undo = () => (app.cmd = App_cmd.bind(app)); const App_cmd = Object.getPrototypeOf(app).cmd; }
-  next() { this.i++; const q = ST[this.i]; this.hud.only = q.only; this.look(q.see); if (q.only && this.hud.menuE && !this.s.towers[this.hud.sel]?.k) this.hud.buildMenu(this.hud.sel); this.say(); }
+  next() { this.i++; const q = ST[this.i]; this.hud.only = q.only; this.look(q.see); if (q.see === 'horn') this.hud.waveUi(); if (q.only && this.hud.menuE && !this.s.towers[this.hud.sel]?.k) this.hud.buildMenu(this.hud.sel); this.say(); }
   say() { const q = ST[this.i], t = typeof q.text === 'function' ? q.text(this) : q.text; if (t === this.t && this.ti === this.i) return; this.t = t; this.ti = this.i; clear(this.box).append(h('div.row.sp', h('span', t), btn('Skip', () => this.end(), { title: 'Skip the lesson' }))); this.box.classList.remove('rise'); void this.box.offsetWidth; this.box.classList.add('rise'); }
   // the picture goes to what the words are about
   look(w) { if (w === undefined) return; const c = this.hud.B.cam, s = this.s; let p; if (w === 'horn') p = this.hud.hn[0]?.p; else { const T = s.towers[w === 'hero' ? this.a : w === 3 ? this.b ?? 3 : w]; p = T; } if (!p) return; c.td = this.hud.dMax * (w === 'horn' ? .92 : .74); if (w === 'horn') { c.tx = (p.x + s.towers[this.a].x) / 2; c.tz = (p.z + s.towers[this.a].z) / 2; } else { c.tx = p.x; c.tz = p.z; } }
