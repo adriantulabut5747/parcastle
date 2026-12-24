@@ -27,7 +27,7 @@ export class Sim {
     this.routes = {}; for (const [k, parts] of Object.entries(o.world.routes)) { let P = []; for (const p of parts) P = P.concat(P.length ? o.world.roads[p].slice(1) : o.world.roads[p]); this.routes[k] = new Route(P); this.routes[k].k = k; this.routes[k].swim = o.world.swims?.[k] || []; } this.rl = Object.values(this.routes); this.nav = new Nav(this.rl, o.world.bounds); this.gate = o.world.gate;
     this.gold = o.gold ?? round(M.gold * (this.mode === 'hard' ? 1.05 : 1)); this.lives = this.D.lives; this.max = this.lives; this.kills = 0; this.earned = 0; this.over = null; this.turned = false; this.score = 0;
     this.E = []; this.U = []; this.S = []; this.Z = []; this.walls = []; this.towers = o.world.spots.map((p, i) => ({ i, x: p[0], y: p[1], z: p[2], k: null })); this.H = o.heroes.map((k, i) => this._hero(k, i));
-    this.waves = this.mode === 'hard' ? hardWaves(M) : M.waves; this.wn = -1; this.q = []; this.wait = -1; this.waitMax = 1; this.menCd = 0; this.rainCd = 12; this.tapCd = 0; this.tap = M.tapK; this.dark = 0; this.stats = { built: 0, used: {} }; this.out = 0;
+    this.waves = this.mode === 'hard' ? hardWaves(M) : M.waves; if (o.lesson) { this.waves = [[['runner', 4, 1.6, 'a']], [['runner', 7, 1.2, 'a'], ['sword', 1, 1, 'a', 6]], [['runner', 9, .9, 'a'], ['sword', 3, 2, 'a', 4]]]; this.gold = 300; } this.wn = -1; this.q = []; this.wait = -1; this.waitMax = 1; this.menCd = 0; this.rainCd = 12; this.tapCd = 0; this.tap = M.tapK; this.dark = 0; this.stats = { built: 0, used: {} }; this.out = 0;
   }
   rnd() { let t = (this.seed = (this.seed + 0x6d2b79f5) | 0); t = Math.imul(t ^ (t >>> 15), 1 | t); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
   roll(a) { return a[0] + (a[1] - a[0]) * this.rnd(); }
@@ -48,6 +48,7 @@ export class Sim {
       case 'cast': return this.cast(this.H[c.h], c.s, c.x, c.z);
       case 'men': { if (this.menCd > 0) return false; const [x, z] = this.nav.snap(c.x, c.z); const n = this.up('call', 4) ? 3 : 2, k = this.up('call', 2) ? 1.5 : 1, C = CALLS.men; for (let i = 0; i < n; i++) this.unit({ k: 'villager', v: this.id % 3, x: x + (i - (n - 1) / 2) * .7, z: z + (i % 2) * .4, hp: C.hp * k, dmg: C.dmg.map((v) => v * k), cd: 1.1, life: C.t, sp: 1.8, home: [x + (i - (n - 1) / 2) * .7, z + (i % 2) * .4], leash: 1.9, drop: 1 }); this.menCd = this.menMax = C.cd - (this.up('call', 1) ? 3 : 0); this.e('men', { x, z }); return true; }
       case 'rain': { if (this.rainCd > 0) return false; const C = CALLS.rain; this.Z.push({ k: 'rain', x: c.x, z: c.z, r: C.r, t: .7, n: C.waves + (this.up('call', 3) ? 3 : 0), gap: .32, dmg: C.dmg, id: this.id++ }); this.rainCd = this.rainMax = C.cd; this.e('rain', { x: c.x, z: c.z, r: C.r, n: C.waves + (this.up('call', 3) ? 3 : 0) }); return true; }
+      case 'relight': return this.relight(c.i);
       case 'next': return this.call();
       case 'tap': return this.mapTap(c);
     } return false;

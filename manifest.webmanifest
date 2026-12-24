@@ -1,0 +1,1 @@
+{ "name": "Parcastle", "short_name": "Parcastle", "description": "A 3D tower defense game.", "start_url": "./", "display": "fullscreen", "orientation": "landscape", "background_color": "#0c0a08", "theme_color": "#0c0a08", "icons": [{ "src": "assets/icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }] }

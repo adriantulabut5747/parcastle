@@ -15,5 +15,10 @@
     "gl": "^10.0.0-rc.3",
     "pngjs": "^7.0.0",
     "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/sora": "^5.3.1",
+    "@fontsource-variable/tourney": "^5.3.1",
+    "esbuild": "^0.28.2"
   }
 }

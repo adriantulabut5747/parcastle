@@ -60,7 +60,7 @@ export class Gfx {
   }
   _pass(scene, rt, V, P) { this.U.uView.value.copy(V); this.U.uProj.value.copy(P); this.r.setRenderTarget(rt); this.r.clear(true, true, false); this.r.render(scene, this.noCam); }
   render(focus) {
-    const r = this.r, U = this.U, c = this.cam; r.info.reset(); c.updateMatrixWorld(); this.tB.needsUpdate = true; r.setClearColor(0, 0);
+    const r = this.r, U = this.U, c = this.cam; r.info.reset(); c.updateMatrixWorld(); this.tB.needsUpdate = true; r.setClearColor(this.clear || 0, this.clear ? 1 : 0);
     if (this.staticDirty) { const [V, P] = this._light(this.rtS0, this.mapC?.[0] || 0, this.mapC?.[1] || 0, this.sunSpan[0], this.sunSpan[1], U.uSM0, this.rtS0.width); this._pass(this.shS, this.rtS0, V, P); this.staticDirty = false; }
     const f = focus || { x: 0, z: 0, hw: 20, hd: 13 }; { const [V, P] = this._light(this.rtS1, f.x, f.z, f.hw, f.hd, U.uSM1, this.rtS1.width); this._pass(this.shD, this.rtS1, V, P); }
     // lamps: keep the strongest if there are too many

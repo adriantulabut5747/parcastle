@@ -61,7 +61,11 @@ def b_spot(m):
 def b_hold(m):
     """cords drawn tight round someone"""
     [m.put(ring(R_, .022, 18, 5, 1., (0, y, 0)).rot('x', t).rot('z', u), 'rope', '#d6bd88', dens=2) for R_, y, t, u in ((.36, .3, .2, .1), (.42, .5, -.15, .2), (.44, .72, .1, -.2), (.4, .95, -.2, .1), (.3, 1.15, .1, .1))]; [m.put(tube([(np.sin(a) * .4, .22, np.cos(a) * .4), (np.sin(a + .6) * .46, .65, np.cos(a + .6) * .46), (np.sin(a + 1.2) * .26, 1.2, np.cos(a + 1.2) * .26)], .018, 4, 7), 'rope', '#d6bd88', dens=2) for a in np.linspace(0, 6.283, 8)[:-1]]; [m.put(ball(.04, 3, (np.sin(a) * .44, .2, np.cos(a) * .44)), 'iron', '#5d6068') for a in np.linspace(0, 6.283, 7)[:-1]]
+def b_plinth(m):
+    """the turning stone the heroes stand on"""
+    m.put(lathe([(.001, 0), (.98, 0), (1.0, .05), (.97, .1), (.9, .13), (.9, .25), (.94, .28), (.94, .33), (.86, .36), (.001, .36)], 40), 'masonry', '#8d8578', dens=1.6, wear=1.); m.put(ring(.9, .022, 40, 6).rot('x', PI / 2 * 0).move(0, .3, 0), 'gold', GO); m.put(ring(.72, .014, 40, 5).move(0, .362, 0), 'gold', GO)
+    for i in range(12): a = i / 12 * 2 * PI; m.put(box(.1, .012, .05, .004, 1).move(.8, .366, 0).rot('y', a), 'gold', GO); m.put(box(.05, .09, .12, .012, 1).move(.905, .19, 0).rot('y', a + .13), 'rock', '#6f675c', dens=2, wear=1.)
 def b_iron(m): boulder(m, (0, 0, 0), .06, 4)
 def b_crowf(m): pass
-BITS = [one('b_' + n, f) for n, f in dict(bolt=b_bolt, arrow=b_arrow, stone=b_stone, rock=b_rock, chip=b_chip, splint=b_splint, netball=b_netball, net=b_net, cog=b_cog, cog2=b_cog2, jar=b_jar, keg=b_keg, coal=b_coal, ink=b_blobi, fan=b_fan, parasol=b_parasol, log=b_log, trapo=b_trapo, traps=b_traps, trapbo=b_trapbo, trapbs=b_trapbs, line=b_line, wall=b_wall, spike=b_spike, roots=b_roots, caltrop=b_caltrop, hook=b_hook, coin=b_coin, scaf=b_scaf, spot=b_spot, hold=b_hold).items()]
+BITS = [one('b_' + n, f) for n, f in dict(bolt=b_bolt, arrow=b_arrow, stone=b_stone, rock=b_rock, chip=b_chip, splint=b_splint, netball=b_netball, net=b_net, cog=b_cog, cog2=b_cog2, jar=b_jar, keg=b_keg, coal=b_coal, ink=b_blobi, fan=b_fan, parasol=b_parasol, log=b_log, trapo=b_trapo, traps=b_traps, trapbo=b_trapbo, trapbs=b_trapbs, line=b_line, wall=b_wall, spike=b_spike, roots=b_roots, caltrop=b_caltrop, hook=b_hook, coin=b_coin, scaf=b_scaf, spot=b_spot, hold=b_hold, plinth=b_plinth).items()]
 if __name__ == '__main__': ms = [make(f, (1., .5), (64, 32)) for f in BITS]; print([(m.name, [len(d['F']) for d in l]) for m, l in ms], pack('../assets/bits.pc', ms))
