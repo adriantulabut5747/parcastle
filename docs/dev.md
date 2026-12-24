@@ -1,0 +1,37 @@
+# How it is built
+
+- `src/` is the game, `art/` makes everything you see and hear, `tools/` tests and builds, `assets/` is what the art writes. `game.js`, `game.css` and `index.html` at the top are built: `node tools/build.mjs`, then push. Pages serves main at the root.
+- `npm install` once. The art needs Python with numpy, scipy, pillow, embreex and lameenc; run the scripts from `art/`.
+
+## The rules and the picture are apart
+
+- `src/sim.js` is the whole battle: 30 steps a second, no pictures, the same result every time for the same seed and orders. Co-op sends only orders, so nothing in it may use `Math.random`, `sin`, `cos` or the clock. Use `this.rnd()`, square roots and plain sums.
+- `src/battle.js` watches it and draws: people, towers, things in the air, camera. `places.js` holds what each place does on its own, `pets.js` its animals, `fx.js` the smoke and sparks, `moves.js` every movement.
+- `src/gfx.js` and `shaders.js` draw: many copies of one model at a time, bones in a texture, one map for lamp light, one for still shadows and one for moving ones. `world.js` puts a place together from its two packs.
+- `src/hud.js` is the battle's buttons, `screens.js` every other screen, `lesson.js` the first battle, `net.js` co-op, `audio.js` sound and music, `save.js` what is kept on the device.
+
+## Art
+
+- `kit.py` holds the shapes, materials and baked shade. `people`, `folk`, `beasts`, `bosses`, `heroes`, `towers`, `bits`, `props` make models; `maps.py` and `maps2.py` the places; `textures.py` the 35 surfaces; `sprites.py` the effect pictures; `sfx.py` and `music.py` the sound; `glyphs.mjs` and `ui.py` the signs and frames.
+- After building any model: `node tools/repack.mjs` (squeezes it, puts full detail in its own `.hi.pc` that phones never fetch, adds the coarse copy for crowds). After changing a tower, hero or enemy: `node tools/pics.mjs`, then `python pack_pics.py` in `art/`.
+
+## Looking and testing
+
+| | |
+|---|---|
+| `node tools/rules.mjs` | 189 promises about towers, heroes, enemies, bosses and places |
+| `node tools/movetest.mjs` | every movement of every model, for broken poses |
+| `node tools/nettest.mjs` | two players over a bad line, with drop-outs |
+| `node tools/app.mjs script.mjs 844 390 1` | the whole game with a pretend page, clicked through |
+| `node tools/bigrun.mjs`, `bigsum.mjs` | hundreds of battles and what came of them |
+| `node tools/crowd.mjs map quality out.jpg` | 95 enemies at once: time and triangles |
+| `node tools/battle.mjs out.jpg map seconds` | a picture of a battle that plays itself |
+| `node tools/skills.mjs dir`, `shots.mjs dir` | every hero skill and every tower at work |
+| `node tools/look.mjs`, `view.mjs` | one model in a studio, one place from any spot |
+| `tools/phone.html` on the live site | the live game at phone size with test buttons; `?n=2` two players, `?w=1440&h=810` a computer |
+
+- `?dev` on the live page puts the game on `window.app`. Where a browser has no 3D it then runs with a still picture, so menus, taps, sound and co-op can still be tried.
+
+## Quality
+
+Four levels, picked by the device and lowered by itself when frames run late: 0 low, 1 medium (most phones), 2 high, 3 full. Settings has the same choice. At medium 95 enemies cost about 490,000 triangles and 150 draw calls a frame, and under 3 ms of work for the processor here.
