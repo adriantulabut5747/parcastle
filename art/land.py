@@ -21,7 +21,7 @@ class Land:
         off = np.clip((s.dr - s.w * 1.25) / 1.7, 0, 1); off = off * off * (3 - 2 * off); h = h + off * (s.n(.22, 4, 1) * d.get('rough', .55) + s.n(.9, 3, 2) * .12 + .12)
         x, z = s.p.T; h = d['rim'](x, z, h, s) if 'rim' in d else h
         # roads: flat across, a little crowned, worn into the ground
-        f = np.clip((s.dr - s.w * .92) / .75, 0, 1); f = f * f * (3 - 2 * f); h = (s.yr - .05 + s.n(1.6, 3, 3) * .018) * (1 - f) + h * f
+        f = np.clip((s.dr - s.w * .92) / .75, 0, 1); f = f * f * (3 - 2 * f); s.gap = d['gap'](x, z) if 'gap' in d else np.zeros(len(x), bool); f = np.where(s.gap, 1., f); h = (s.yr - .05 + s.n(1.6, 3, 3) * .018) * (1 - f) + h * f
         # streams cut down; a stream may pass under a bridge, where the road stays
         s.water = []
         for st in d.get('streams', []): s.stream(st, h) if False else None
@@ -38,6 +38,7 @@ class Land:
             P = resample([(p[0], p[2], p[1]) for p in st['pts']], .2); W = np.interp(np.linspace(0, 1, len(P)), np.linspace(0, 1, len(st['pts'])), [p[3] if len(p) > 3 else st.get('w', .8) for p in st['pts']]); t = cKDTree(P[:, [0, 2]]); dd, i = t.query(s.p); e = dd - W[i] + s.n(.8, 2, 5) * .16; bed = P[i, 1] - st.get('deep', .55); f = np.clip(e / st.get('bank', .8), 0, 1); f = f * f * (3 - 2 * f); keep = (s.dr < s.w * .95) & (np.array([st.get('over', False)] * len(h))); nh = bed * (1 - f) + np.maximum(h, P[i, 1] + .08 * f - np.maximum(e - st.get('bank', .8) * 1.1, 0) * 3) * f; h = np.where(keep, h, nh); m = e < s.dw; s.dw = np.where(m, e, s.dw); s.wy = np.where(m, P[i, 1], s.wy); T = np.gradient(P[:, [0, 2]], axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True) + 1e-9; s.flow = np.where(m[:, None], T[i], s.flow); s.water.append((P, W, st))
         for lk in s.d.get('lakes', []): # (polygon-ish: centre, radii, level)
             e = (np.hypot((s.p[:, 0] - lk[0]) / lk[2], (s.p[:, 1] - lk[1]) / lk[3]) - 1) * min(lk[2], lk[3]) + s.n(.5, 3, 6) * .5; f = np.clip(e / 1.1, 0, 1); f = f * f * (3 - 2 * f); h = (lk[4] - (lk[5] if len(lk) > 5 else .7)) * (1 - f) + np.maximum(h, lk[4] + .05 - np.maximum(e - 1.4, 0) * 3) * f; m = e < s.dw; s.dw = np.where(m, e, s.dw); s.wy = np.where(m, lk[4], s.wy)
+            if len(lk) > 6: q = np.clip((s.dr - s.w * 1.0) / .6, 0, 1); q = q * q * (3 - 2 * q); h = np.where(e < .4, np.maximum(h, (lk[4] - lk[6]) * (1 - q) + h * q), h)
         return h
     def at(s, x, z):
         i = np.clip(np.searchsorted(s.xs, x) - 1, 0, len(s.xs) - 2); j = np.clip(np.searchsorted(s.zs, z) - 1, 0, len(s.zs) - 2); u = (x - s.xs[i]) / (s.xs[i + 1] - s.xs[i]); v = (z - s.zs[j]) / (s.zs[j + 1] - s.zs[j]); h = s.h; return (h[i, j] * (1 - u) + h[i + 1, j] * u) * (1 - v) + (h[i, j + 1] * (1 - u) + h[i + 1, j + 1] * u) * v
@@ -56,7 +57,7 @@ def pack_map(path, land, waters, props, extra):
     lo, hi = V.min(0), V.max(0); q = lambda X: np.round((X - lo) / (hi - lo) * 65535).astype(np.uint16); cent = V[F].mean(1); cell = (np.floor((cent[:, 0] - lo[0]) / 10) * 64 + np.floor((cent[:, 2] - lo[2]) / 10)); F = F[np.lexsort((F.min(1), cell))]
     head['ground'] = dict(n=len(V), i=F.size, lo=[float(x) for x in lo], sz=[float(x) for x in hi - lo], p=add(q(V).T.copy()), nr=add(np.round(N * 127).astype(np.int8).T.copy()), c=add(np.clip(np.round(np.c_[land.T, land.AO] * 255), 0, 255).astype(np.uint8).T.copy()), w=add(np.clip(np.round(land.W * 255), 0, 255).astype(np.uint8).T.copy()), ix=add(F.ravel().astype(np.uint32)))
     # height field for the game: 0.25 apart over the play field
-    x0, x1, z0, z1 = land.core; gx = np.arange(x0 - 4, x1 + 4.01, .25); gz = np.arange(z0 - 6, z1 + 4.01, .25); X, Z = np.meshgrid(gx, gz); H = land.at(X.ravel(), Z.ravel()); hl, hh = H.min(), H.max(); head['hf'] = dict(x=float(gx[0]), z=float(gz[0]), nx=len(gx), nz=len(gz), s=.25, lo=float(hl), sz=float(hh - hl), o=add(np.round((H - hl) / (hh - hl + 1e-9) * 65535).astype(np.uint16)))
+    x0, x1, z0, z1 = land.core; gx = np.arange(x0 - 4, x1 + 4.01, .25); gz = np.arange(z0 - 6, z1 + 4.01, .25); X, Z = np.meshgrid(gx, gz); H = land.at(X.ravel(), Z.ravel()); dd, ii = land.rt.query(np.c_[X.ravel(), Z.ravel()]); gm = land.d['gap'](X.ravel(), Z.ravel()) if 'gap' in land.d else np.zeros(len(H), bool); H = np.where(gm & (dd < 1.45), land.R[ii, 1], H); hl, hh = H.min(), H.max(); head['hf'] = dict(x=float(gx[0]), z=float(gz[0]), nx=len(gx), nz=len(gz), s=.25, lo=float(hl), sz=float(hh - hl), o=add(np.round((H - hl) / (hh - hl + 1e-9) * 65535).astype(np.uint16)))
     head['water'] = []
     for w in waters: Vw, Fw, Ww, UVw = w['V'], w['F'], w['W'], w.get('UV', np.zeros((len(w['V']), 2))); head['water'].append(dict(kind=w['kind'], n=len(Vw), i=Fw.size, p=add(Vw.astype(np.float32)), w=add(np.clip(Ww, -1, 1).astype(np.float32)), uv=add(UVw.astype(np.float32)), ix=add(Fw.ravel().astype(np.uint32))))
     names = sorted(set(p[0] for p in props)); head['props'] = {n: [[round(float(v), 3) for v in p[1:]] for p in props if p[0] == n] for n in names}
