@@ -215,9 +215,10 @@ class Model:
         s.name = name; s.bones = [('root', None, (0, 0, 0))] if bones is None else [(b[0], b[1], tuple(map(float, b[2]))) for b in bones]; s.bi = {b[0]: i for i, b in enumerate(s.bones)}; s.dens = dens; s.reset()
     def reset(s): s.parts = []; s.marks = {}
     def joint(s, n): return np.array(s.bones[s.bi[n]][2])
-    def put(s, M, mat, col, bone=None, crease=42, glow=0., vary=.07, grad=None, wear=.5, dens=None, w=None, wind=0., col2=None, pat=None, ao=1., uvrot=False):
+    def put(s, M, mat, col, bone=None, crease=42, glow=0., vary=.07, grad=None, wear=.5, dens=None, w=None, wind=0., col2=None, pat=None, ao=1., uvrot=None):
         """add a painted piece. col2 with pat(V) in 0..1 paints a second colour; grad=(bottom, top) multiplies by height; w: weights {bone: array}"""
         if not isinstance(M, Mesh): M = join(M)
+        uvrot = mat == 'bark' if uvrot is None else uvrot  # bark runs along the log
         s.parts.append(dict(M=M, mat=mat, col=hexc(col), bone=bone, crease=crease / 180 * PI, glow=glow, vary=vary, grad=grad, wear=wear, dens=(dens or DENS[mat]) * s.dens, w=w, wind=wind, col2=None if col2 is None else hexc(col2), pat=pat, ao=ao, uvrot=uvrot)); return M
     def mark(s, name, p, bone='root'): s.marks[name] = dict(p=[round(float(x), 4) for x in p], b=s.bi[bone])
     def build(s, ao_rays=96, ground=True, ao_dist=None, bounce=.5, ao_pow=1.):
