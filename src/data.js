@@ -144,4 +144,6 @@ export const MEDALS = {
   faces: ['helmet', 'Every Face', 'Take each of the eleven heroes into battle.', (r, s, S) => HERO_ORDER.every((k) => S.met?.[k])],
   world: ['bell', 'Touch Everything', 'Use the bell, the dam, the cart, the rockets and the rod.', (r, s, S) => PLACES.every((p) => S.taps?.[p])],
   two: ['two', 'The Two of Us', 'Win with a friend.', (r) => r.won && r.net],
+  pets: ['paw', 'Old Friends', 'Say hello to the animals in all five places.', (r, s, S) => PLACES.every((p) => S.pets?.[p])],
+  every: ['star', 'Every Last Star', 'Earn all twenty five stars.', (r, s, S) => PLACES.every((p) => S.maps[p]?.normal === 3 && S.maps[p]?.hard && S.maps[p]?.endless >= 20)],
 };

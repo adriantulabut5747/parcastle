@@ -1,6 +1,6 @@
 // What the player has earned, kept on this device only.
 import { PLACES, HERO_AT, UP_COST, UPS } from './data.js';
-const K = 'parcastle.v1'; const fresh = () => ({ maps: {}, ups: {}, seen: {}, heroes: ['sniper', 'ken'], set: { music: .7, sfx: .8, q: 'auto', shake: true }, lesson: 0, kills: 0, battles: 0, medals: {}, met: {}, taps: {} });
+const K = 'parcastle.v1'; const fresh = () => ({ maps: {}, ups: {}, seen: {}, heroes: ['sniper', 'ken'], set: { music: .7, sfx: .8, q: 'auto', shake: true }, lesson: 0, kills: 0, battles: 0, medals: {}, met: {}, taps: {}, pets: {} });
 export let S = fresh(); try { const o = JSON.parse(localStorage.getItem(K)); if (o && typeof o === 'object') { const f = fresh(); S = { ...f, ...o, set: { ...f.set, ...o.set } }; } } catch { /* a private window, or nothing saved yet */ }
 export const save = () => { try { localStorage.setItem(K, JSON.stringify(S)); } catch { /* full or blocked: the game goes on */ } };
 export const wipe = () => { const set = S.set; for (const k in S) delete S[k]; Object.assign(S, fresh(), { set }); save(); };
