@@ -34,6 +34,7 @@
 | `node tools/walk.mjs dir map "x,z,dist;x,z,dist"` | close looks at a place, as if walking round it |
 | `python art/listen.py` | every noise and music layer measured: level, clipping, loop seam, and how much of it a phone's small speaker can play |
 | `node tools/app.mjs tools/lessontest.mjs 320 150 0` | the first lesson, as told and by someone who taps elsewhere |
+| `node tools/app.mjs tools/redrawtest.mjs 320 150 1` | every menu drawn anew at another quality, as on a phone that turns out to be slow |
 | `node tools/viewtest.mjs [maps] [skip]` | whole battles with everything drawn, normal and hard; prints any error |
 | `node tools/limits.mjs [quality]` | every shader against the least that a phone with WebGL 2 must offer |
 | `node tools/foes.mjs`, `happen.mjs`, `raise.mjs` | enemies at work, what changes halfway, towers being built |
