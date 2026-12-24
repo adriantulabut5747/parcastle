@@ -103,14 +103,19 @@ void main(){
 #endif
   float sss = vL < 1.5 && vL > .5 ? .35 : (vL > 17.5 && vL < 20.5) || vL > 33.5 ? .5 : 0.; float g; float sh = shadowAt(vW, normalize(vN)); vec3 c = surface(al, n, v, vW, rough, metal, ao, sss, sh, g);
 #ifdef SKIN
-  { float nv = clamp(dot(n, v), 0., 1.); c += (mix(uSky, uSunCol, .45) * pow(1. - nv, 2.4) * (.55 + .45 * n.y) * .5) * (al * .7 + .06) + al * (uSky + uBounce) * .22 * ao; }
+  float away = smoothstep(12., 30., length(uCam - vW)); // the smaller they are on the screen, the more light they carry, so nobody sinks into the ground
+  { float nv = clamp(dot(n, v), 0., 1.); vec3 key = mix(uSky, uSunCol, .45) + vec3(.10, .085, .06); c += (key * pow(1. - nv, 2.4) * (.55 + .45 * n.y) * (.5 + .7 * away)) * (al * .7 + .06 + .05 * away) + al * (uSky + uBounce + vec3(.16, .14, .11) * away) * (.22 + .42 * away) * ao; }
 #endif
   c = mix(c, al * 2.1, min(vGlow * 1.2, 1.)); float gl = clamp(vGlow * 1.1 + g * .55, 0., 1.);
 #ifdef SKIN
   if (vFx.y > 0.) { float e = smoothstep(.12, 0., grain - vFx.y * 1.08); c = mix(c, vFx.z > .5 ? vec3(.0) : vec3(1.6, .7, .22), e * .85); gl = max(gl, e * .5 * (1. - vFx.z)); }
   c = mix(c, c * 1.45 + vec3(.115, .078, .042), vFx.x * .85);
 #endif
+#ifdef SKIN
+  o = vec4(toneMap(mix(fogged(c, vW), c, .35 + .3 * away)), gl);
+#else
   o = vec4(toneMap(fogged(c, vW)), gl);
+#endif
 }`;
 export const depthVS = `${HEAD} ${VS_IN} ${PLACE} void main(){ vec3 w, n; place(w, n); gl_Position = uProj * uView * vec4(w, 1); }`;
 export const depthFS = `precision mediump float; void main(){}`;
