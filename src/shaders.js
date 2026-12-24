@@ -93,7 +93,7 @@ in vec4 vFx; in vec3 vL0;
 #endif
 void main(){
 #ifdef SKIN
-  float grain = vn(vL0.xy * 14. + vL0.z * 9.); if (vFx.y > 0. && grain < vFx.y * 1.08) discard;
+  float grain = vn(vL0.xy * 14. + vL0.z * 9.); if (vFx.y > 0. && grain < vFx.y * 1.08) discard; if (vFx.y < 0. && vL0.y > -vFx.y + (grain - .5) * .22) discard;
 #endif
   if (vW.y > uCut) discard;
   vec3 v = normalize(uCam - vW); vec3 n = normalize(vN); vec4 t = texture(tM, vec3(vUV, vL)); vec2 b = (t.rg * 2. - 1.) * vS.z;
