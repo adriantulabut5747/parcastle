@@ -92,31 +92,31 @@ export const UP_COST = [1, 1, 1, 2];
 const W = (...g) => g;
 export const PLACES = ['larchfall', 'rootwater', 'mine', 'row', 'keep'];
 export const MAPS = {
-  larchfall: { name: 'Larchfall', gold: 270, boss: 'juno', towers: ['bar', 'net', 'ink', 'trap', 'cog', 'moss'], tap: 'bell', turnAt: 7, turn: ['The sun is over the ridge', 'The snow has let go of the high pass'],
+  larchfall: { grow: [1, .04, 1.3], name: 'Larchfall', gold: 270, boss: 'juno', towers: ['bar', 'net', 'ink', 'trap', 'cog', 'moss'], tap: 'bell', turnAt: 7, turn: ['The sun is over the ridge', 'The snow has let go of the high pass'],
     line: 'The first village on the road down. They came before the sun did.',
     waves: [
       W(['runner', 5, 1.5, 'a']), W(['runner', 9, 1.1, 'a']), W(['sword', 3, 2.4, 'a'], ['runner', 6, .9, 'a', 4]), W(['runner', 14, .7, 'a']), W(['sword', 6, 1.7, 'a'], ['goat', 1, 1, 'a', 6]),
       W(['goat', 4, 2.2, 'a'], ['runner', 8, .8, 'a', 5]), W(['runner', 10, .7, 'b'], ['sword', 6, 1.5, 'a', 3]), W(['shield', 2, 3, 'a'], ['sword', 6, 1.4, 'a', 2]), W(['goat', 5, 1.4, 'b'], ['runner', 14, .55, 'a', 2]), W(['swift', 8, .9, 'b'], ['sword', 6, 1.5, 'a', 2]),
       W(['shield', 3, 2.4, 'a'], ['runner', 16, .5, 'b', 3], ['goat', 3, 1.5, 'a', 9]), W(['sword', 12, .9, 'a'], ['swift', 10, .7, 'b', 4], ['shield', 2, 2, 'b', 8]), W(['juno', 1, 1, 'a'], ['runner', 14, 1.2, 'b', 8], ['sword', 8, 2.2, 'a', 14]) ] },
-  rootwater: { name: 'Rootwater', gold: 300, boss: 'snapper', towers: ['bar', 'net', 'ink', 'trap', 'cog', 'moss'], tap: 'dam', tapTurn: .62, rise: 2.6, bossAt: [-17.0, 7.9], turnAt: 7, turn: ['The river is rising', 'A second road is open, from the south'],
+  rootwater: { grow: [1.15, .09, 1.6], name: 'Rootwater', gold: 300, boss: 'snapper', towers: ['bar', 'net', 'ink', 'trap', 'cog', 'moss'], tap: 'dam', tapTurn: .62, rise: 2.6, bossAt: [-17.0, 7.9], turnAt: 7, turn: ['The river is rising', 'A second road is open, from the south'],
     line: 'The road goes under water here. So do some of them.',
     waves: [
       W(['runner', 8, 1.1, 'a']), W(['sword', 4, 2, 'a'], ['runner', 6, .9, 'a', 4]), W(['monkey', 3, 2.4, 'a'], ['runner', 8, .8, 'a', 3]), W(['croc', 1, 1, 'a'], ['sword', 5, 1.6, 'a', 3]), W(['trapper', 4, 2.2, 'a'], ['runner', 10, .7, 'a', 4]),
       W(['swift', 9, .8, 'a'], ['sword', 6, 1.5, 'a', 3]), W(['croc', 2, 4, 'a'], ['monkey', 4, 1.8, 'a', 5]), W(['runner', 12, .6, 'b'], ['trapper', 5, 1.8, 'a', 3]), W(['toad', 2, 5, 'a'], ['sword', 8, 1.2, 'b', 3]), W(['croc', 3, 3, 'b'], ['swift', 10, .7, 'a', 4]),
       W(['monkey', 8, 1.1, 'b'], ['shield', 3, 2.4, 'a', 2]), W(['toad', 3, 4, 'b'], ['trapper', 7, 1.4, 'a', 3], ['swift', 8, .7, 'b', 10]), W(['croc', 5, 2.4, 'a'], ['sword', 12, .9, 'b', 4]), W(['snapper', 1, 1, 'a'], ['runner', 16, 1.2, 'b', 10], ['croc', 3, 6, 'b', 18], ['trapper', 6, 2.6, 'b', 30]) ] },
-  mine: { name: 'The Mine', gold: 330, boss: 'otto', towers: ['bar', 'net', 'ink', 'trap', 'cog', 'moss'], tap: 'cart', tapTurn: .8, turnAt: 7, turn: ['The west wall comes down', 'They are through the old tunnel'],
+  mine: { grow: [1.2, .10, 1.8], name: 'The Mine', gold: 330, boss: 'otto', towers: ['bar', 'net', 'ink', 'trap', 'cog', 'moss'], tap: 'cart', tapTurn: .8, turnAt: 7, turn: ['The west wall comes down', 'They are through the old tunnel'],
     line: 'Follow the lamps. Not all of them were lit by us.',
     waves: [
       W(['runner', 12, .8, 'a']), W(['miner', 3, 2.6, 'a'], ['runner', 8, .8, 'a', 4]), W(['sword', 8, 1.3, 'a']), W(['lantern', 1, 1, 'a', 3], ['sword', 6, 1.4, 'a']), W(['sapper', 2, 4, 'a'], ['miner', 4, 2, 'a', 3]),
       W(['moth', 4, 2, 'a'], ['runner', 14, .6, 'a', 3]), W(['shield', 3, 2.4, 'a'], ['lantern', 2, 3, 'a', 2]), W(['miner', 7, 1.3, 'b'], ['sword', 8, 1.1, 'a', 3]), W(['brute', 1, 1, 'a'], ['sapper', 3, 3, 'b', 5]), W(['moth', 7, 1.4, 'b'], ['miner', 6, 1.4, 'a', 3]),
       W(['shield', 5, 1.8, 'b'], ['lantern', 3, 2.4, 'b', 2], ['runner', 16, .5, 'a', 6]), W(['brute', 2, 6, 'a'], ['drummer', 2, 4, 'a', 2], ['sapper', 4, 2.4, 'b', 6]), W(['miner', 12, .9, 'b'], ['moth', 8, 1.2, 'a', 4], ['lantern', 2, 3, 'b', 5]), W(['otto', 1, 1, 'a'], ['miner', 8, 2.2, 'b', 10], ['shield', 5, 3, 'b', 26], ['runner', 20, 1, 'b', 40]) ] },
-  row: { name: 'Lantern Row', gold: 350, boss: 'vesper', towers: ['bar', 'net', 'ink', 'trap', 'cog', 'moss'], tap: 'rocket', storm: 'gust', turnAt: 7, turn: ['Rain over the festival', 'The wind takes the lamps. Tap a dark tower to light it'],
+  row: { grow: [1.25, .11, 2], name: 'Lantern Row', gold: 350, boss: 'vesper', towers: ['bar', 'net', 'ink', 'trap', 'cog', 'moss'], tap: 'rocket', storm: 'gust', turnAt: 7, turn: ['Rain over the festival', 'The wind takes the lamps. Tap a dark tower to light it'],
     line: 'Everyone wears a mask tonight. That is the trouble.',
     waves: [
       W(['runner', 14, .7, 'a']), W(['kennel', 2, 4, 'a'], ['runner', 6, .9, 'a', 3]), W(['drummer', 1, 1, 'a', 2], ['sword', 9, 1.1, 'a']), W(['swift', 12, .6, 'a']), W(['monkey', 5, 1.5, 'a'], ['shield', 3, 2.4, 'a', 3]),
       W(['moth', 6, 1.6, 'a'], ['kennel', 2, 4, 'a', 4]), W(['blot', 3, 3, 'a'], ['drummer', 1, 1, 'a', 4]), W(['sword', 14, .8, 'b'], ['lantern', 2, 3, 'b', 3]), W(['brute', 2, 5, 'a'], ['swift', 12, .6, 'b', 4]), W(['kennel', 5, 2, 'b'], ['blot', 4, 2.2, 'a', 3]),
       W(['moth', 10, 1.1, 'b'], ['monkey', 7, 1.2, 'a', 3]), W(['shield', 6, 1.6, 'a'], ['drummer', 3, 3, 'a', 2], ['blot', 4, 2.4, 'b', 5]), W(['brute', 3, 5, 'b'], ['lantern', 4, 2.4, 'b', 2], ['runner', 24, .4, 'a', 6]), W(['swift', 20, .4, 'a'], ['kennel', 6, 1.7, 'b', 3], ['goat', 6, 1.4, 'a', 8]), W(['vesper', 1, 1, 'a'], ['moth', 9, 3, 'b', 10], ['sword', 14, 1.4, 'b', 20], ['blot', 5, 3.4, 'a', 34]) ] },
-  keep: { name: 'Storm Keep', gold: 380, boss: 'boiler', towers: ['bar', 'net', 'ink', 'trap', 'cog', 'moss'], tap: 'rod', tapTurn: .7, storm: 'bolt', turnAt: 7, turn: ['The storm breaks', 'Lightning walks the walls, and the west road is open'],
+  keep: { grow: [1.35, .12, 2], name: 'Storm Keep', gold: 380, boss: 'boiler', towers: ['bar', 'net', 'ink', 'trap', 'cog', 'moss'], tap: 'rod', tapTurn: .7, storm: 'bolt', turnAt: 7, turn: ['The storm breaks', 'Lightning walks the walls, and the west road is open'],
     line: 'The last bridge. Behind it there is only the king.',
     waves: [
       W(['sword', 10, 1.1, 'a']), W(['runner', 18, .5, 'a'], ['trapper', 3, 2, 'a', 4]), W(['goat', 6, 1.4, 'a']), W(['shield', 4, 2, 'a'], ['lantern', 2, 3, 'a', 2]), W(['brute', 1, 1, 'a'], ['swift', 12, .6, 'a', 4]),

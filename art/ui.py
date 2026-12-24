@@ -35,7 +35,7 @@ def bead(d, r):  # a raised round wire of half-width r around the line d = 0
 def frame(name, W=256, H=256, body=IRON, corner=26, gold=6.5, inner=True, rivets=True, plate=1., paper=False, seed=1, glow=None):
     s = 2; w, h = W * s, H * s; m = 9 * s; im = np.zeros((h, w, 4)); d = notch(h, w, m, corner * s); 
     sh = gf((d < 0).astype(float), 5 * s); sh = np.roll(sh, 3 * s, 0); over(im, np.zeros(3), sh * .62)
-    B = np.minimum(0, d) * -1; Hb = np.minimum(B, 8 * s) * .5 + noise(h, w, 26, 4, seed) * 2.2 * plate + np.abs(noise(h, w, 9, 2, seed + 9)) * -1.6 * plate; c = metal(Hb, body, .42, .10, seed); 
+    B = np.minimum(0, d) * -1; Hb = np.minimum(B, 8 * s) * .5 + noise(h, w, 34, 3, seed) * 1.0 * plate + (np.abs(noise(h, w, 13, 1, seed + 9)) - np.abs(noise(h, w, 6, 1, seed + 19)) * .4) * -.75 * plate; c = metal(Hb, body, .42, .10, seed); 
     vg = sm(0, 60 * s, B)[..., None]; c = c * (1.18 - .32 * vg) + np.array([.018, .013, .007]) * (1 - vg); sc = noise(h, w, 3, 2, seed + 4); c *= (1 + .07 * sc)[..., None]
     if glow is not None: c += hx(glow) * (.16 * (1 - sm(0, 34 * s, B)))[..., None]
     over(im, c, sm(1, -1, d))

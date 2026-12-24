@@ -22,7 +22,7 @@ export class Wire {
 }
 const KEEP = new Set(['build', 'up', 'sell', 'skill', 'turn', 'boss', 'won', 'lost', 'wave']);
 export class Net {
-  constructor(app) { this.app = app; let id = store.get('pc.id'); if (!id) store.set('pc.id', (id = Math.random().toString(36).slice(2, 9))); this.id = id; this.stage = 'lobby'; this.lead = false; this.epoch = 0; this.reset(); this.map = S.last || 'larchfall'; this.mode = 'normal'; }
+  constructor(app) { this.app = app; const ky = 'pc.id' + (globalThis.location ? new URLSearchParams(location.search).get('p') || '' : ''); let id = store.get(ky); if (!id) store.set(ky, (id = Math.random().toString(36).slice(2, 9))); this.id = id; this.stage = 'lobby'; this.lead = false; this.epoch = 0; this.reset(); this.map = S.last || 'larchfall'; this.mode = 'normal'; }
   reset() { this.hist = []; this.have = 0; this.cur = 0; this.q = []; this.out = []; this.acc = 0; this.k = 0; this.seen = 0; this.gone = false; this.rdy = false; this.fr = false; this.go = false; this.hs = {}; this.stall = 0; this.wentAt = 0; this.sent = 0; }
   now() { return performance.now() / 1000; }
   tell(o) { this.w?.send({ ...o, f: this.id, e: this.epoch }); }
