@@ -313,7 +313,7 @@ def share_paint(V0, N0, C0, M0, V1, N1, C1, M1):
     for mt in np.unique(M1):
         a = M0 == mt; b = np.where(M1 == mt)[0]
         if a.sum() < k: continue
-        d, i = cKDTree(V0[a]).query(V1[b], k=k); n = (N0[a][i] * N1[b][:, None]).sum(-1); w = np.exp(-(d / (d[:, 1:2] + 1e-4)) ** 2 * .35) * (n > .2) + 1e-6
+        d, i = cKDTree(V0[a]).query(V1[b], k=k); n = (N0[a][i] * N1[b][:, None]).sum(-1); like = np.exp(-(((np.asarray(C0, float)[a][i][..., :3] - np.asarray(C1, float)[b][:, None, :3]) ** 2).sum(-1) / .06)); w = np.exp(-(d / (d[:, 1:2] + 1e-4)) ** 2 * .35) * (n > .2) * (like + 1e-3) + 1e-6  # a stripe takes its paint from the same stripe, not from the one beside it
         out[b] = (np.asarray(C0, float)[a][i] * w[..., None]).sum(1) / w.sum(1)[:, None]
     return out
 def make(fn, lods=(1., .45), rays=(110, 48), **kw):
