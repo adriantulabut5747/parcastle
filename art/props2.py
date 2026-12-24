@@ -163,7 +163,7 @@ def bigcrys():
     r = RR(77); m = Prop('bigcrys'); m.put(boxuv(chip(ball((1.0, .34, .9), 9, (0, .05, 0)), RR(5), (1.8, .6, 1.6), 12, .7, .95)), 'rock', '#4a4a52', wear=1.2, crease=26)
     for i in range(15):
         a = i * 2.4; t = 0 if i == 0 else r.uniform(.25, .72); h = (2.1 if i == 0 else r.uniform(.6, 1.5) * (1.15 - t * .5)); w = h * r.uniform(.115, .15); M = lathe([(w * .7, -.1), (w, h * .16), (w * .94, h * .78), (w * .4, h * .93), (.002, h)], 6, sm=False).rot('y', r.random() * 6).rot('x', t * .95).rot('y', a).move(np.sin(a) * t * .85, .16, np.cos(a) * t * .75)
-        m.put(M, 'glaze', '#4e1f08', col2='#ff9a30', pat=lambda V, h=h: np.clip(V[:, 1] / h * 1.15 - .02, 0, 1), glow=.09 + .09 * (i % 3 == 0), wear=0, crease=20, vary=.16)
+        m.put(M, 'glaze', '#3a1606', col2='#e07a22', pat=lambda V, h=h: np.clip(V[:, 1] / h * 1.15 - .02, 0, 1), glow=.03 + .05 * (i % 3 == 0), wear=0, crease=20, vary=.22)
     for i in range(12): a = i * 2.4 + 1; d = r.uniform(.8, 1.35); m.put(boxuv(chip(ball(r.uniform(.05, .13), 4), RR(i + 30), (.2,) * 3, 6, .6, .95)).move(np.sin(a) * d, .04, np.cos(a) * d), 'glaze', '#a85a18', glow=.1, wear=0, crease=20)
     m.mark('lamp', (0, 1.0, 0)); return m
 def tunnel():
