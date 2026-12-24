@@ -14,8 +14,10 @@
 
 ## Art
 
-- `kit.py` holds the shapes, materials and baked shade. `people`, `folk`, `beasts`, `bosses`, `heroes`, `towers`, `bits`, `props` make models; `maps.py` and `maps2.py` the places; `textures.py` the 35 surfaces; `sprites.py` the effect pictures; `sfx.py` and `music.py` the sound; `glyphs.mjs` and `ui.py` the signs and frames.
+- `kit.py` holds the shapes, materials and baked shade. `people`, `folk`, `beasts`, `bosses`, `heroes`, `towers`, `bits`, `props` make models; `maps.py` and `maps2.py` the places; `textures.py` the 36 surfaces; `sprites.py` the effect pictures; `sfx.py` and `music.py` the sound; `glyphs.mjs` and `ui.py` the signs and frames.
 - After building any model: `node tools/repack.mjs` (squeezes it, puts full detail in its own `.hi.pc` that phones never fetch, adds the coarse copy for crowds). After changing a tower, hero or enemy: `node tools/pics.mjs`, then `python pack_pics.py` in `art/`.
+- Rebuild a place with `python maps2.py keep` (or `maps.py larchfall`). With `KEEP` set, to anything at all, its things are taken from the last build, so run it as `env -u KEEP` after changing a prop. Give `repack.mjs` only the plain `.pc` names; it makes the `.hi.pc` beside them itself.
+- A road that crosses water or a gap keeps its own height: `battle.js` works out where the ground lies lower and puts feet, dust and marks on the deck. The deck is a prop made along the same curve (`pool_walk`, `kspan0`, `kspan1`).
 
 ## Looking and testing
 
@@ -35,9 +37,12 @@
 | `python art/listen.py` | every noise and music layer measured: level, clipping, loop seam, and how much of it a phone's small speaker can play |
 | `node tools/app.mjs tools/lessontest.mjs 320 150 0` | the first lesson, as told and by someone who taps elsewhere |
 | `node tools/app.mjs tools/redrawtest.mjs 320 150 1` | every menu drawn anew at another quality, as on a phone that turns out to be slow |
-| `node tools/viewtest.mjs [maps] [skip]` | whole battles with everything drawn, normal and hard; prints any error |
+| `node tools/viewtest.mjs [maps] [skip]` | whole battles with everything drawn, normal and hard; prints any error, and any figure that was thrown away and made again |
 | `node tools/limits.mjs [quality]` | every shader against the least that a phone with WebGL 2 must offer |
 | `node tools/foes.mjs`, `happen.mjs`, `raise.mjs` | enemies at work, what changes halfway, towers being built |
+| `node tools/film.mjs dir [names]` | picture after picture of people walking, fighting and falling in a real battle, so a frozen or sliding figure shows |
+| `node tools/entrance.mjs dir [names]` | each boss's first seconds, as the camera shows them |
+| `node tools/pool.mjs dir` | Rootwater's crossing in use: crocs, the turtle, the dam |
 | `node tools/poster.mjs`, `edges.mjs`, `realm.mjs` | the pictures of each place, the far edges of a map, the world map |
 | `tools/phone.html` on the live site | the live game at phone size with test buttons; `?n=2` two players, `?w=1440&h=810` a computer. "A good player" and "a bad player" play the live battle to its end, and any error shows under the buttons |
 
@@ -45,4 +50,4 @@
 
 ## Quality
 
-Four levels, picked by the device and lowered by itself when frames run late: 0 low, 1 medium (most phones), 2 high, 3 full. Settings has the same choice. At medium 95 enemies cost about 490,000 triangles and 150 draw calls a frame, and under 3 ms of work for the processor here. At low it is about 320,000: half the bushes and small plants, and moving shadows drawn every other frame.
+Four levels, picked by the device and lowered by itself when frames run late: 0 low, 1 medium (most phones), 2 high, 3 full. Settings has the same choice. At medium 95 enemies cost 510,000 to 590,000 triangles and 130 to 150 draw calls a frame, and about 2 ms of work for the processor here. At low it is 320,000 to 390,000 and about 90 calls: fewer bushes, stones and small plants, and moving shadows drawn every other frame.
