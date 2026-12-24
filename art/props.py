@@ -24,9 +24,18 @@ def larch(seed=0, h=3.6, gold=1.):
             if fine(): m.put(tube([p, (p + e) / 2 + A(0, .03, 0), e], [.018, .012, .004], 4, 3), 'bark', '#5d452f', wind=lambda V, t=t: np.full(len(V), .3 * t + .1), wear=0)
             cs.append((tuple(p * .42 + e * .58), (L * .42, .085 + .05 * L, L * .42)))
         cs.append((tuple(P(t)), (R * .45, .13, R * .45)))
-    c = (('#a8621c', '#f2b640'), ('#b5701f', '#f7cb58'), ('#8c4f1a', '#e59a30'))[seed % 3] if gold else ('#49602a', '#9bb04a'); 
-    for i in range(6 if fine() else 4): t = .24 + .62 * i / 5; R = (1 - t) ** .8 * h * .15 + .03; m.put(ball((R, h * .085, R), 4, tuple(P(t) + A(0, -.02, 0))).noise(.05, 4, 2, i), 'moss', mix(c[0], '#3a2410', .35), wind=.3 * t + .1, wear=0, dens=1.5)
-    leaves(m, cs, 1500, .066, c[0], c[1], seed, .7, .5); return m
+    c = (('#a8621c', '#f2b640'), ('#b5701f', '#f7cb58'), ('#8c4f1a', '#e59a30'))[seed % 3] if gold else ('#49602a', '#9bb04a'); dk = mix(c[0], '#3a2410', .45); BV, BU, BC, BF = [], [], [], []; nb0 = 0
+    for i in range(11 if fine() else 9): # boughs that sweep out and hang, each cut into fingers of needles
+        q = i / (10 if fine() else 8); t = .19 + .76 * q; R = (1 - t) ** .78 * h * .30 + .07; nb = (7 if q < .5 else 5) if fine() else 6
+        for j in range(nb):
+            a = i * 1.37 + j * 2 * PI / nb + r.normal() * .16; L = R * r.uniform(.84, 1.14); w = L * .46 + .04; nv = 9 if fine() else 5; v = np.linspace(0, 1, nv)[:, None]; u = np.linspace(-1, 1, 4 if fine() else 3)[None]; wd = w * np.sin(np.clip(v * .86 + .14, 0, 1) * PI) ** .6 * np.where(np.arange(nv)[:, None] % 2 == 0, 1., .52) * (1 - .85 * (v == 1)); up_ = .10 * L * np.sin(v * PI) - .40 * L * v ** 2.1 - np.abs(u) ** 1.6 * wd * .55
+            x = u * wd * .5; z = v * L + np.abs(u) * -.10 * L * (v > 0); p = P(t); X = np.stack([p[0] + np.sin(a) * z + np.cos(a) * x, p[1] + up_ + .02 * r.normal(), p[2] + np.cos(a) * z - np.sin(a) * x], -1); BV.append(X); BC.append(np.clip((v ** 1.1) * .9 + .3 * np.abs(u) * v + r.normal() * .10, 0, 1) * np.ones_like(x)); BU.append(np.stack([v * L * np.ones_like(x), x], -1))
+    Ms = [grid(X, U) for X, U in zip(BV, BU)]
+    for M_ in Ms:
+        if fnorm(M_.V, M_.F)[:, 1].sum() < 0: M_.flip()
+    M = join(Ms); cv = np.concatenate([C_.ravel() for C_ in BC]); WD = lambda V: np.clip(V[:, 1] / h, 0, 1) * .5 + .12; m.put(M, 'needles', dk, col2=c[1], wind=WD, wear=0, crease=80, dens=2.4, vary=.1); m.parts[-1]['cv'] = cv; U_ = M.copy().flip(); U_.V = U_.V - A(0, .022, 0); fine() and m.put(U_, 'needles', mix(c[0], '#2a1808', .5), wind=WD, wear=0, crease=80, dens=2.4, vary=0)
+    for i in range(5 if fine() else 3): t = .24 + .62 * i / (4 if fine() else 2); R = (1 - t) ** .8 * h * .085 + .03; m.put(ball((R, h * .10, R), 3, tuple(P(t) + A(0, -.02, 0))).noise(.04, 4, 2, i), 'needles', dk, wind=.3 * t + .1, wear=0, dens=1.5)
+    leaves(m, cs, 980, .05, mix(c[0], c[1], .35), mix(c[1], '#ffffff', .12), seed, .7, .5); return m
 def pine(seed=0, h=4., snow=0.):
     """dark firs: skirts of needles, each cut into hanging fingers"""
     r = np.random.default_rng(seed + 50); m = Prop(f'pine{seed}' + ('s' if snow else '')); m.put(tube([A(0, -.05, 0), A(0, h * .5, 0), A(0, h * .97, 0)], [.13, .08, .01], 8, 5), 'bark', '#4d392a', uvrot=True, dens=.7, wind=lambda V: np.clip(V[:, 1] / h, 0, 1) ** 2 * .3); T = 8
@@ -120,7 +129,7 @@ def house(name, W=1.7, D=1.35, st=.62, up=.62, H=.95, roof='#6e4b35', rmat='shin
     window(m, W * .22, st * .52, D / 2 + .02, .24, .24, 'z', lit, 1, None); m.put(ball((.05, .07, .05), 4, (dx + .3, .55, D / 2 + .07)), 'glaze', '#ffcf7a', glow=1., wear=0); m.mark('lamp', (dx + .3, .55, D / 2 + .12)); m.put(ring(.045, .008, 8, 4, 1, (dx + .3, .62, D / 2 + .07)), 'iron', '#2b2a2c')
     if balcony:
         m.put(box(W2 * .62, .05, .34, .01, 1, (.1, y + .02, D2 / 2 + .17)), 'planks', '#6b4a2e', dens=2, wear=1.); [beam(m, (.1 + q * W2 * .31, y + .02, D2 / 2 + .32), (.1 + q * W2 * .31, y + .28, D2 / 2 + .32), .04, .04) for q in (-1, -.5, 0, .5, 1)]; beam(m, (.1 - W2 * .32, y + .28, D2 / 2 + .32), (.1 + W2 * .32, y + .28, D2 / 2 + .32), .045, .05)
-    gable(m, W2, D2, y + up - .02, H, .24, .075, roof, rmat, .05, snow); chimney(m, W * .28, -D * .18, y + up, y + up + H + .28); return m
+    gable(m, W2, D2, y + up + .025, H, .24, .075, roof, rmat, .05, snow); chimney(m, W * .28, -D * .18, y + up, y + up + H + .28); return m
 def gate(name='gate', stone='#7d7770', roof='#2c2a30', cloth='#17161a', trim='#d8a93e'):
     """the castle's outer gate: twin towers, a portcullis, banners in black and gold. The road runs in along +X"""
     m = Prop(name, .6); r = np.random.default_rng(4)

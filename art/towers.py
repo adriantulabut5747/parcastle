@@ -8,8 +8,8 @@ B0 = [('root', None, (0, 0, 0)), ('turn', 'root', (0, 1.6, 0)), ('arm', 'turn', 
 def Tw(name, **at): return Model(name, [(n, p, at.get(n, r)) for n, p, r in B0], dens=.62)
 def foot(m, r=1.02, h=.2, n=20, col=ST, seed=0, mat='rock'):
     """a ring of set stones the whole thing stands on"""
-    rr = np.random.default_rng(seed + 11); k = 15 if fine() else 9
-    for i in range(k): a = (i + .5) / k * 2 * PI; w = 2 * PI * r / k * .96; hh = h * rr.uniform(.8, 1.15); m.put(box(w, hh, .3, .045, 2).rot('y', a).move(np.sin(a) * (r - .14), hh / 2 - .03, np.cos(a) * (r - .14)), mat, mix(col, '#5f5a50', rr.random() * .5), wear=1.2, dens=2.2, vary=.12)
+    rr = np.random.default_rng(seed + 11); k = 15 if fine() else 13
+    for i in range(k): a = (i + .5) / k * 2 * PI; w = 2 * PI * r / k * (.96 if fine() else .87); hh = h * rr.uniform(.8, 1.15); m.put(box(w, hh, .3, .045, 2).rot('y', a).move(np.sin(a) * (r - .14), hh / 2 - .03, np.cos(a) * (r - .14)), mat, mix(col, '#5f5a50', rr.random() * .5), wear=1.2, dens=2.2, vary=.12)
     m.put(lathe([(r - .1, h * .72), (.001, h * .78)], n, sm=False).move(0, 0, 0), 'dirt', '#7a684e', dens=1.4)
 def deck(m, y, sx, sz, col='#8a6a48', t=.07, n=6, bone=None, x0=0, z0=0):
     for i in range(n): w = sx / n; m.put(box(w * .95, t, sz, .012, 1, (x0 - sx / 2 + (i + .5) * w, y, z0)), 'planks', mix(col, '#4a3522', .35 * hash3(np.array([[i, y, sx]]))[0]), bone, dens=1.8, wear=1., uvrot=True)
