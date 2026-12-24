@@ -70,12 +70,11 @@ def bridge():
         if q > 0:
          for i in range(11): a = (i + .5) / 11 * PI; key = i == 5; m.put(box(.28 + .1 * key, .214, .31 + .05 * key, .014, 1).warp(lambda V: np.c_[V[:, 0], V[:, 1] * (1 + V[:, 0] / .82), V[:, 2]]).rot('z', a).move(np.cos(a) * .80, -.62 + np.sin(a) * (.735 + .03 * key), z), 'rock', mix('#a0978a', '#857c6f', (i % 3) / 2), dens=1.6, wear=1.)
         m.put(strap([(x, .1 + .17 * np.cos(x / 1.75 * PI / 2), z) for x in np.linspace(-1.8, 1.8, 7)], [(0, 1, 0)] * 7, .34, .09, 9), 'rock', '#a0978a', dens=1.4, wear=1.); [m.put(box(.36, .5, .4, .03, 1, (x, .12, z)), 'masonry', '#8d857a', dens=1.4, wear=1.) for x in (-1.75, 1.75)]
-    # flagstones that carry the road up to each wall
-    r = np.random.default_rng(4)
-    for z0, z1, rows in ((-1.14, -.36, 2), (.62, 1.14, 1)):
-        for j in range(rows):
-            x = -1.72 - .16 * j; d = (z1 - z0) / rows
-            while x < 1.72: w = r.uniform(.34, .58); e = d * r.uniform(-.28, .22) if rows > 1 and j == 1 else 0; m.put(box(w - .03, .34, d - .03 + e, .03, 1, (x + w / 2, -.205 + r.uniform(-.008, .012), z0 + d * (j + .5) + e / 2)), 'rock', mix('#8f8676', '#a39a88', r.random()), dens=1.5, wear=.9); x += w
+    # flagstones from wall to wall, worn lower where the carts go, the last ones at each end sinking into the road
+    r = np.random.default_rng(4); rows = 6; d = 2.28 / rows
+    for j in range(rows):
+        x = -1.86 - .17 * (j % 2) - r.random() * .1; z = -1.14 + d * (j + .5); end = 1.86 + r.random() * .22; rut = .022 * np.exp(-((abs(z) - .45) / .2) ** 2)
+        while x < end: w = r.uniform(.36, .60); xc = x + w / 2; sink = .05 * np.clip((abs(xc) - 1.62) / .4, 0, 1); m.put(box(w - .028, .34, d - .028, .032, 1).noise(.006, 6, 2, j * 17 + int(xc * 9)).rot('y', r.normal() * .012).move(xc, -.178 - rut - sink + r.uniform(-.008, .008), z), 'rock', mix('#857c6d', '#a39a88', r.random()), dens=1.5, wear=1.1); x += w
     return m
 P_.PROPS['bridge'] = bridge
 SETS = dict(larchfall=['larch0', 'larch1', 'larch2', 'pine0', 'pine1', 'pine2', 'pine0s', 'pine1s', 'bush0', 'bush1', 'rock0', 'rock1', 'rock2', 'rock3', 'cliff0', 'cliff1', 'cliff2', 'tuft0', 'tuft1', 'tuft2', 'tuft3', 'house0', 'house1', 'house2', 'gate', 'fence', 'barrel', 'crate', 'hay', 'cart', 'lamp', 'logs', 'well', 'sign', 'belltower', 'bell', 'stall', 'stall1', 'flag', 'mount0', 'mount1', 'bridge'])
