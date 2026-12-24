@@ -5,7 +5,7 @@ export const SURF = {
   iron: [.52, .8, .8, 1], steel: [.3, .95, .45, 1], gold: [.3, 1, .6, 1], wood: [.78, 0, .8, 1], bark: [.95, 0, 1.6, 1], planks: [.82, 0, 1.2, 1], rock: [.9, 0, 1.6, 1],
   masonry: [.9, 0, 1.6, 1], cobble: [.82, 0, 1.6, 1], shingle: [.85, 0, 1.4, 1], thatch: [.95, 0, 1.4, 1], moss: [1, 0, 1.3, 1], leaf: [.6, 0, .5, .9], grass: [.95, 0, 1.1, 1], dirt: [.95, 0, 1.2, 1],
   snow: [.7, 0, .7, .9], sand: [.95, 0, .9, 1], paper: [.95, 0, .5, .8], scales: [.42, 0, 1.2, 1], shell: [.55, 0, 1.4, 1], feather: [.7, 0, .9, 1], rope: [.92, 0, 1.4, 1], glaze: [.16, 0, .4, .8],
-  brick: [.9, 0, 1.4, 1], quilt: [.8, 0, 1.3, 1], strata: [.92, 0, 1.8, 1], tile: [.6, 0, 1.4, 1], needles: [.85, 0, 1.2, 1],
+  brick: [.9, 0, 1.4, 1], quilt: [.8, 0, 1.3, 1], strata: [.92, 0, 1.8, 1], tile: [.6, 0, 1.4, 1], needles: [.85, 0, 1.2, 1], bedrock: [.9, 0, 1.7, 1],
 };
 export const LAYERS = Object.keys(SURF);
 const surfTable = `const vec4 SURF[${LAYERS.length}] = vec4[${LAYERS.length}](${LAYERS.map((k) => `vec4(${SURF[k].map((v) => v.toFixed(2)).join(',')})`).join(',')});`;

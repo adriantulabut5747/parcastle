@@ -25,7 +25,7 @@ class Land:
         # streams cut down; a stream may pass under a bridge, where the road stays
         s.water = []
         for st in d.get('streams', []): s.stream(st, h) if False else None
-        h = s.streams(h); 
+        h = s.streams(h); h = d['ledge'](x, z, h, s) if 'ledge' in d else h  # rock standing up between the roads, cut after they are laid so its edge stays sharp
         # level ground for towers
         s.spots = []
         for q in d['spots']:

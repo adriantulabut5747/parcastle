@@ -244,6 +244,14 @@ def _():  # curved clay roof tiles, laid like fish scales in rows
 @layer('needles')
 def _():
     h, t = blades(4200, 103, (.02, .05), .0022, .2, None); g = spec(2.2, 2, 20, seed=104); return blur(h, .4), np.clip(blur(t, .4) * 1.05 + (norm(g) - .5) * .16, 0, 1)
+@layer('bedrock')
+def _():  # the floor of the mine: slabs that split along their own lines, picked and trodden, with grit lying in the splits
+    w = spec(3, 2, 18, seed=110) * .010; a, ea, ia = chips(30, 111, .55, 1.15); b, eb, ib = chips(150, 112, .8, 1.1); c, ec, ic = chips(900, 113, 1., 1.2); a, ea, ia_ = warp(a, w, w[::-1]), warp(ea, w, w[::-1]), ia[((yy + w[::-1]) * N).round().astype(int) % N, ((xx + w) * N).round().astype(int) % N]; r = np.random.default_rng(114); lv = r.random(200)[ia_]; sb = r.random(400)[ib]
+    vis = norm(spec(2.6, 2, 12, seed=115)); wide = .03 + .16 * vis ** 2; gap = 1 - ss(ea, wide * .25, wide); d1, d2, pi_, _o = cells(1500, 116, 1.); peb = ss(d2 - d1, .001, .013) * (.45 + .55 * r.random(3000)[pi_]); split = (1 - ss(eb, 0, .05)) * ss(spec(2.6, 2, 14, seed=117), -.2, .9)
+    g = norm(spec(1.7, 6, 220, seed=118)); g2 = norm(spec(2.4, 3, 40, seed=119)); fi = fissure(120, .018, .5); pk = np.zeros((N, N))
+    for _k in range(70): x, y, an, l = r.random(), r.random(), r.normal() * .5 + .7, r.uniform(.02, .05); dx = (xx - x + .5) % 1 - .5; dy = (yy - y + .5) % 1 - .5; u = dx * np.cos(an) + dy * np.sin(an); v = -dx * np.sin(an) + dy * np.cos(an); pk = np.maximum(pk, np.clip(1 - np.abs(v) / .0032, 0, 1) * np.clip(1 - np.abs(u) / l, 0, 1) ** .4)
+    face = .46 + lv * .24 + (norm(a) - .5) * .22 + (norm(b) - .5) * .14 + (norm(c) - .5) * .05 - split * .12 - fi * .2 - pk * .10 * (1 - gap); h = face * (1 - gap) + (.16 + peb * .2) * gap + (g - .5) * .10
+    return np.clip(h, 0, 1), np.clip(.50 + (1 - gap) * ((lv - .5) * .20 + (sb - .5) * .13 + (norm(a) - .5) * .14 - split * .13) + gap * (peb * .26 - .24) + (g - .5) * .24 + (g2 - .5) * .12 - fi * .2 + pk * .12 * (1 - gap), 0, 1)
 NAMES = list(L)
 if __name__ == '__main__':
     out = os.path.join(os.path.dirname(__file__), '..', 'assets'); os.makedirs(out, exist_ok=True)
