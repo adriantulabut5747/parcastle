@@ -4,7 +4,7 @@
 <script>
 // a bench for looking at the menus at phone size; ?n=2 gives two players, ?w=..&h=.. another size
 const q = new URLSearchParams(location.search), n = +q.get('n') || 1, F = [];
-for (let i = 0; i < n; i++) { const f = document.createElement('iframe'); f.src = '../?dev=' + (q.get('q') || 1) + '&p=' + i; f.allow = 'autoplay'; if (q.get('w')) { f.style.width = q.get('w') + 'px'; f.style.height = q.get('h') + 'px'; } document.getElementById('f').append(f); F.push(f); }
+for (let i = 0; i < n; i++) { const f = document.createElement('iframe'); f.src = '../?dev=' + (q.get('q') || 1) + '&p=' + i; f.allow = 'autoplay'; if (q.get('w')) { f.style.width = q.get('w') + 'px'; f.style.height = q.get('h') + 'px'; f.style.zoom = q.get('z') || 1; } document.getElementById('f').append(f); F.push(f); }
 const A = () => F[0].contentWindow.app, H = () => A().hud, s = () => A().sim, S = () => F[0].contentWindow.S;
 const step = (k) => { for (let i = 0; i < k * 30 && !s().over; i++) s().step(); s().ev.length = 0; };
 const T = ['bar', 'net', 'ink', 'trap', 'cog', 'moss'];
