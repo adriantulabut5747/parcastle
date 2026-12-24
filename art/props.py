@@ -40,17 +40,20 @@ def pine(seed=0, h=4., snow=0.):
     """dark firs: boughs in rings that lift, bend and hang at the tip, each cut into fingers of needles, over a dark heart"""
     r = np.random.default_rng(seed + 50); m = Prop(f'pine{seed}' + ('s' if snow else '')); m.put(tube([A(0, -.05, 0), A(0, h * .5, 0), A(0, h * .97, 0)], [.15, .09, .012], 8, 5), 'bark', '#4d392a', uvrot=True, dens=.7, wind=lambda V: np.clip(V[:, 1] / h, 0, 1) ** 2 * .3)
     m.put(tube([A(0, h * .16, 0), A(0, h * .3, 0), A(0, h * .92, 0)], [.05, h * .115, .02], 9 if fine() else 6, 4), 'needles', '#1a3325' if not snow else '#31483a', wear=0, vary=.1, dens=2.4, wind=lambda V: np.clip(V[:, 1] / h, 0, 1) ** 2 * .3)
-    lo, hi = ('#143023', '#5f8a4a') if not snow else ('#27402f', '#f2f6fa'); BV, BU, BC, BF = [], [], [], []; nb0 = 0; T = 13 if fine() else 9
+    lo, hi = ('#143023', '#5f8a4a') if not snow else ('#27402f', '#f2f6fa'); BV, BU, BC, BF = [], [], [], []; nb0 = 0; T = 13 if fine() else 11
     for i in range(T):
-        q = i / (T - 1); t = .14 + .80 * q; R = (1 - t) ** .86 * h * .30 + .08; nb = max(5, int((10 if fine() else 7) - 3 * q))
+        q = i / (T - 1); t = .14 + .80 * q; R = (1 - t) ** .86 * h * .30 + .08; nb = max(5, int((10 if fine() else 8) - 3 * q))
         for j in range(nb):
-            a = i * 1.17 + j * 2 * PI / nb + r.normal() * .12; L = R * r.uniform(.86, 1.12); w = L * (.70 if fine() else .98) + .07; nv = 9 if fine() else 5; v = np.linspace(0, 1, nv)[:, None]; u = np.linspace(-1, 1, 4 if fine() else 3)[None]; wd = w * np.sin(np.clip(v * .84 + .16, 0, 1) * PI) ** .55 * np.where(np.arange(nv)[:, None] % 2 == 0, 1., .5) * (1 - .9 * (v == 1)); up_ = .16 * L * np.sin(v * PI) - .46 * L * v ** 2. - np.abs(u) ** 1.5 * wd * .62
+            a = i * 1.17 + j * 2 * PI / nb + r.normal() * .12; L = R * r.uniform(.86, 1.12); w = L * (.70 if fine() else .84) + .07; nv = 9 if fine() else 7; v = np.linspace(0, 1, nv)[:, None]; u = np.linspace(-1, 1, 4 if fine() else 3)[None]; wd = w * np.sin(np.clip(v * .84 + .16, 0, 1) * PI) ** .55 * np.where(np.arange(nv)[:, None] % 2 == 0, 1., .46) * (1 - .9 * (v == 1)); up_ = .16 * L * np.sin(v * PI) - .46 * L * v ** 2. - np.abs(u) ** 1.5 * wd * .62
             x = u * wd * .5; z = v * L - np.abs(u) * .16 * L * (v > 0); y0 = t * h + r.normal() * .02; X = np.stack([np.sin(a) * z + np.cos(a) * x, y0 + up_, np.cos(a) * z - np.sin(a) * x], -1); BV.append(X); g_ = np.clip(v ** 1.3 * (.86 + .3 * np.abs(u)) + r.normal() * .10, 0, 1) * np.ones_like(x); BC.append(np.clip(g_ * 1.5 * snow - .2 * np.abs(u), 0, 1) if snow else g_ * .85); BU.append(np.stack([v * L * np.ones_like(x), x], -1))
     Ms = [grid(X, U) for X, U in zip(BV, BU)]
     for M_ in Ms:
         if fnorm(M_.V, M_.F)[:, 1].sum() < 0: M_.flip()
     M = join(Ms); cv = np.concatenate([C_.ravel() for C_ in BC]); WD = lambda V: .1 + .4 * np.clip(V[:, 1] / h, 0, 1) + .2 * np.clip(np.hypot(V[:, 0], V[:, 2]) / (h * .3), 0, 1); m.put(M, 'needles', lo, col2=hi, pat=None, wind=WD, wear=0, crease=80, dens=2.4, vary=.08); m.parts[-1]['cv'] = cv
-    if fine(): U_ = M.copy().flip(); U_.V = U_.V - A(0, .02, 0); m.put(U_, 'needles', '#12241b', wind=WD, wear=0, crease=80, dens=2.4, vary=0)
+    def soft(M_, dn=0.): # light runs over the whole tree as over one shaggy cone, not over each bough as if it were a sheet of tin
+        fn = fnorm(M_.V, M_.F); n_ = np.zeros_like(M_.V); [np.add.at(n_, M_.F[:, k], fn) for k in range(3)]; n_ /= np.linalg.norm(n_, axis=1, keepdims=True) + 1e-9; n_[n_[:, 1] < 0] *= -1; o_ = np.c_[M_.V[:, 0], 0 * M_.V[:, 1] + .001, M_.V[:, 2]]; o_ /= np.linalg.norm(o_, axis=1, keepdims=True) + 1e-9; q_ = n_ * .55 + o_ * .75 + np.array([0, .42 - dn, 0]); return q_ / np.linalg.norm(q_, axis=1, keepdims=True)
+    m.parts[-1]['soft'] = soft(M)
+    if fine(): U_ = M.copy().flip(); U_.V = U_.V - A(0, .02, 0); m.put(U_, 'needles', '#12241b', wind=WD, wear=0, crease=80, dens=2.4, vary=0); m.parts[-1]['soft'] = soft(U_, 1.1)
     return m
 def bush(seed=0, col=('#3f5a26', '#86a340'), berry=None):
     r = np.random.default_rng(seed + 90); m = Prop(f'bush{seed}'); cs = [((r.normal() * .16, .17 + r.random() * .1, r.normal() * .16), (r.uniform(.17, .27),) * 3) for _ in range(5)]; m.put(blob([(c[0], c[1][0] * .72) for c in cs], .07, .08), 'moss', mix(col[0], '#000000', .45), wear=0, wind=.15); leaves(m, cs, 330, .055, col[0], col[1], seed, .45, .6)
