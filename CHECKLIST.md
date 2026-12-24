@@ -28,7 +28,7 @@ The browser used during the night has no 3D. So everything that is a button, a s
 - [x] Phone held sideways with touch; upright phone still playable (page turns itself)
 - [x] Computer with a mouse, keyboard shortcuts too
 - [~] 3D diorama from above at an angle; pinch / scroll zoom, drag move, kept inside the map
-- [~] 60 fps aim with 80 enemies on a mid Android: 84 to 95 enemies cost 2 to 4 ms of processor and 510,000 to 600,000 triangles a frame (320,000 to 410,000 on low), measured here; not measured on a phone
+- [~] 60 fps aim with 80 enemies on a mid Android: 84 to 95 enemies cost about 310,000 to 400,000 triangles a frame at a phone's setting, and the game's own work half a millisecond, measured here; not measured on a phone
 - [~] Quality lowers itself on weak phones; can be set by hand
 - [x] Small first download, maps loaded when needed: the menu opens after 4.7 MB on a phone, sound and music (2.4 MB) come in behind it
 - [x] Saved on the device; no real money; works after a reload
@@ -232,7 +232,7 @@ The browser used during the night has no 3D. So everything that is a button, a s
 - [x] Tap an enemy: HP, armour, trick
 - [x] Gold flying up from kills; lives lost shown
 - [x] Skill cooldowns readable at a glance
-- [x] Confirm on big buys so a slip of the thumb costs nothing (tap twice)
+- [x] One tap builds and upgrades; only selling asks twice, and a tower sold right after building gives everything back
 - [~] Full refund for a tower sold right after building
 - [x] Restart, leave
 - [x] Medals (achievements) earned by playing
@@ -243,6 +243,20 @@ The browser used during the night has no 3D. So everything that is a button, a s
 - [~] Auto-pause when the tab or phone goes away
 - [~] Idle villagers cheer, run, hide
 - [x] Text big enough on a phone
+
+## 12b · Playable (added after Adrian said it did not feel so)
+
+- [~] Every plot on all five places builds with two clumsy taps
+- [~] Whole battles won by a pretend finger alone, 0 to 4 taps missed
+- [x] The lesson names every tap, never goes back, and ends on a page of its own
+- [~] Heroes stay picked, and can be drawn out of their picture onto the road
+- [~] A skill pressed too early waits for someone to hit
+- [~] No wait longer than about five seconds with an empty road
+- [x] The build ring says what each tower is for, in two or three words
+- [x] Hints for flyers, armour and gold lying unused, until a place is won
+- [~] No freeze when a skill is first used or a screen changes: everything is built while the first page loads
+- [~] Watches its own speed and gives up what costs most, a step a second
+- [ ] Played by a person on a real Android phone
 
 ## 13 · Cheap signs, fixed on sight
 

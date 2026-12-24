@@ -4,20 +4,23 @@ Scores from 1 to 10, given from nothing each round, never rounded up. They are o
 
 **What they rest on.** The browser used during the night has no 3D. So the looks were judged in still pictures and picture-by-picture films drawn by the game's own code, at full detail and at the quality a phone gets. Menus, taps, rules, co-op and whole battles were tried on the live page. Nobody has yet watched it move on a real phone, or listened to it. Where that matters the score stays under 9 and says so.
 
-## Where it stands (Dec 24)
+## Where it stands (Dec 24, after "doesn't feel playable")
+
+Adrian played the first finished version and said "Doesnt feel playable". That is the only score a person has given it, and it outweighs mine: the 9 for UI and the 8.5 for fun were wrong. What follows was scored again from nothing on the version after that.
 
 | | Score | What holds it back |
 |---|---|---|
+| Control by touch | 8.5 | A pretend finger, a little clumsy, won all five places with 0 to 4 missed taps in 250 to 500. No real thumb has tried it since |
+| Fun | 8 | Quicker, with no long waits and a kinder first place. Whether it is fun, only a person can say |
+| Smoothness | 7.5 | The freezes found that evening had been there all along, so the old 8 was too high. A picture now needs about half a millisecond of the game's own work here. Frames per second on a phone are still unknown |
+| Animation | 8.5 | Feet and hits checked in films of single pictures, never watched moving at full speed |
+| UI | 8.5 | Every screen and menu seen on the live page at phone size. Real sizes under a real thumb unknown |
+| Balance | 8.5 | 800 battles on these rules, all by a player made of rules |
 | Models | 9 | |
 | Textures | 9 | |
 | Light | 9 | |
 | Effects | 9 | |
-| UI | 9 | |
 | Uniqueness | 9 | |
-| Balance | 9 | Set by a player made of rules, not by people |
-| Animation | 8.5 | Seen as films of single pictures, never watched moving at full speed |
-| Fun | 8.5 | No person has played it yet |
-| Smoothness | 8 | In a real browser, with a boss wave on, the game's own script takes 1.7 ms a picture and keeps 60 a second, but that browser draws no 3D. A crowd of 84 to 95 is 320,000 to 600,000 triangles. Real frames per second on a phone are unknown |
 | Sound | 8 | Measured for level, clipping and how much a phone's speaker can play. Never heard |
 | Music | 8 | Measured the same way: a minute or more to each loop, no gap at the seam. Never heard |
 
@@ -55,6 +58,18 @@ Four rounds of fifteen battles were played by the automatic player on the live p
 The rule was two full rounds in a row with nothing new. That was not reached: every close look, up to the last one, still found something small.
 
 ## What the rounds found, and what was done
+
+**After Adrian played it**
+- A tower took three taps, and the lesson never spoke of the last one. One tap builds, upgrades and sounds the horn now. Only selling asks twice. Holding a button reads about it.
+- The lesson went back a step when the wrong thing was tapped, and could build nothing. It never goes back now, and shows where to tap.
+- A hero had to be picked again for every move. They stay picked, and can also be drawn straight out of their picture onto the road.
+- A finger that rolled a little counted as a drag, so taps did nothing. Taps are judged by how far the finger ended up, and one that lands beside a button takes the nearest.
+- A skill pressed with nobody in reach did nothing at all. It waits now, and goes off when somebody comes.
+- The road was empty for up to 21 seconds between the first waves. Once it is empty the next wave comes within five, and the time is paid in gold.
+- The whole battle runs a third faster, and people and towers are drawn larger.
+- The first time Harry, King Henry or Calli used water or ink the game had to build that picture, and it threw it away after, so a phone froze at every use. The same happened on every change of screen. All of it is built once, while the first page loads.
+- The picture is sharper on phones, and moving shadows cost a third of what they did. The game looks at its own speed every second and gives up what costs most first.
+- The horn sat on a hero's picture in Rootwater, and the rockets beside a skill in Lantern Row. Moved.
 
 **Early rounds**
 - Pressed buttons slid away while held; results ran off a phone screen; the lesson was stuck to fixed plots; the title crossed the loading bar. Fixed.

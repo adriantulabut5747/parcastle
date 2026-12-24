@@ -14,10 +14,11 @@ A 3D tower defense game that runs in the browser, on a phone held sideways or on
 ## How to play
 
 - They walk the road to the castle gate. You have 20 lives.
-- Tap a ring of stones to build a tower. Tap a tower to raise it, sell it or move its soldiers. After three levels it becomes one of two very different things.
-- Tap a hero, then the ground, and they run there and fight. The two round buttons beside each hero are their skills.
-- The villager and the arrows at the bottom right are for anyone. Use them often.
-- Tap the horn to call the next wave early for more gold.
+- Tap a ring of stones, then a tower: one tap builds it. Hold instead to read about it first.
+- Tap a tower to raise it, sell it or move its soldiers. After three levels it becomes one of two very different things.
+- Tap a hero's picture, then the road, and they run there and fight. They stay picked until you tap them again. The two round buttons beside each hero are their skills.
+- The villager and the arrows at the bottom right are for anyone: tap one, then the road. Use them often.
+- Tap the horn to start, and again to call the next wave early for more gold.
 - Every place has something to tap: a bell, a dam, a mine cart, a box of rockets, a lightning rod.
 - Pinch or scroll to come closer, drag to look around.
 - Keep 18 lives for three stars, and spend stars on upgrades. Each place also has a hard challenge and a fight without end.

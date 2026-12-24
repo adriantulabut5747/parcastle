@@ -25,3 +25,9 @@ Adrian's own words are in the brief and win over anything here. Everything below
 - The king's guard camps on the lawns of Storm Keep, and his bridges carry his sign in the paving.
 - Losing on endless is not called losing: the page says how many waves held.
 - The house blocks of Lantern Row stand on low walled terraces with steps up to the doors, because it was the one place all on one level.
+- One tap buys. A slip costs little, because a tower sold right after building gives all its gold back; a second tap on every buy cost everyone time, all the time.
+- The battle clock runs a third faster than the rules were first written for. Every number in `src/data.js` is still in the old seconds.
+- An empty road brings the next wave within seven of those seconds, and pays part of the time in gold. A newcomer waits for nothing and loses nothing by it.
+- The normal game is made for a first try and the hard challenge for people who know these games.
+- Three of a kind now slow each other by three tenths for each extra tower, barracks by more, because quicker waves made one kind of tower too strong in Larchfall.
+- Phones start on the sharper picture and step down only if they must, because a soft picture looked worse on everyone's phone than it helped on a few.

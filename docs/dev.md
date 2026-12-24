@@ -23,7 +23,7 @@
 
 | | |
 |---|---|
-| `node tools/rules.mjs` | 189 promises about towers, heroes, enemies, bosses and places |
+| `node tools/rules.mjs` | 191 promises about towers, heroes, enemies, bosses and places |
 | `node tools/movetest.mjs` | every movement of every model, for broken poses |
 | `node tools/nettest.mjs` | two players over a bad line, with drop-outs |
 | `node tools/app.mjs script.mjs 844 390 1` | the whole game with a pretend page, clicked through |
@@ -40,6 +40,10 @@
 | `node tools/viewtest.mjs [maps] [skip]` | whole battles with everything drawn, normal and hard; prints any error, and any figure that was thrown away and made again |
 | `node tools/limits.mjs [quality]` | every shader against the least that a phone with WebGL 2 must offer |
 | `node tools/foes.mjs`, `happen.mjs`, `raise.mjs` | enemies at work, what changes halfway, towers being built |
+| `MAP=mine node tools/app.mjs tools/playtest.mjs 844 390 1` | a whole battle played by a pretend finger on the real page; counts taps that did not do what was meant |
+| `node tools/app.mjs tools/lessontest.mjs 844 390 1` | the lesson, as told and then clumsily |
+| `node tools/app.mjs tools/adapttest.mjs 844 390 1` | pretend phones, strong to weak: where the quality settles |
+| `node tools/cost.mjs place [quality]` | triangles by kind in a heavy crowd |
 | `node tools/film.mjs dir [names]` | picture after picture of people walking, fighting and falling in a real battle, so a frozen or sliding figure shows |
 | `node tools/entrance.mjs dir [names]` | each boss's first seconds, as the camera shows them |
 | `node tools/pool.mjs dir` | Rootwater's crossing in use: crocs, the turtle, the dam |
@@ -50,4 +54,8 @@
 
 ## Quality
 
-Four levels, picked by the device and lowered by itself when frames run late: 0 low, 1 medium (most phones), 2 high, 3 full. Settings has the same choice. At medium 95 enemies cost 510,000 to 590,000 triangles and 130 to 150 draw calls a frame, and about 2 ms of work for the processor here. At low it is 320,000 to 390,000 and about 90 calls: fewer bushes, stones and small plants, and moving shadows drawn every other frame.
+Four kinds of picture, picked by the device: 0 low, 1 medium (most phones), 2 high, 3 full. Settings has the same choice. Inside "auto" there are seven steps (`LV` in `src/app.js`): dots for each point of the screen, smooth edges, how often moving shadows are drawn, rounds of glow. The game looks at its frames once a second, goes down a step when they run late, and takes a step back if it did not help. The step is remembered for next time.
+
+At medium 95 enemies cost 310,000 to 400,000 triangles and about 130 draw calls a frame (moving shadows, 32,000 of them, use an outline mesh of their own). Low draws fewer bushes, stones and small plants, and moving shadows every other frame.
+
+Every shader is built by `Gfx.warm()` while the first page loads and one of each is kept for good (`Gfx.hold`). A new shader pair belongs in that list, or its first use will freeze a phone for a moment.
