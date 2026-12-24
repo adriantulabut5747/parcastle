@@ -93,7 +93,7 @@ export const UP_COST = [1, 1, 1, 2];
 const W = (...g) => g;
 export const PLACES = ['larchfall', 'rootwater', 'mine', 'row', 'keep'];
 export const MAPS = {
-  larchfall: { soft: 0.72, grow: [1.32, .082, 1.85], name: 'Larchfall', gold: 320, boss: 'juno', bossS: 11, towers: ['bar', 'net', 'ink', 'trap', 'cog', 'moss'], tap: 'bell', turnAt: 7, turn: ['The sun is over the ridge', 'The snow has let go of the high pass'],
+  larchfall: { soft: 0.95, grow: [1.32, .082, 1.85], name: 'Larchfall', gold: 320, boss: 'juno', bossS: 11, towers: ['bar', 'net', 'ink', 'trap', 'cog', 'moss'], tap: 'bell', turnAt: 7, turn: ['The sun is over the ridge', 'The snow has let go of the high pass'],
     line: 'The first village on the road down. They came before the sun did.',
     waves: [
       W(['runner', 5, 1.5, 'a']), W(['runner', 9, 1.1, 'a']), W(['sword', 3, 2.4, 'a'], ['runner', 6, .9, 'a', 4]), W(['runner', 14, .7, 'a']), W(['sword', 6, 1.7, 'a'], ['goat', 1, 1, 'a', 6]),
@@ -105,7 +105,7 @@ export const MAPS = {
       W(['runner', 8, 1.1, 'a']), W(['sword', 4, 2, 'a'], ['runner', 6, .9, 'a', 4]), W(['monkey', 3, 2.4, 'a'], ['runner', 8, .8, 'a', 3]), W(['croc', 2, 3, 'a'], ['sword', 5, 1.6, 'a', 3]), W(['trapper', 4, 2.2, 'a'], ['runner', 10, .7, 'a', 4]),
       W(['swift', 9, .8, 'a'], ['sword', 6, 1.5, 'a', 3]), W(['croc', 4, 3, 'a'], ['monkey', 4, 1.8, 'a', 5]), W(['runner', 12, .6, 'b'], ['trapper', 5, 1.8, 'a', 3]), W(['toad', 3, 4, 'a'], ['sword', 8, 1.2, 'b', 3]), W(['croc', 5, 2.4, 'b'], ['swift', 10, .7, 'a', 4]),
       W(['monkey', 8, 1.1, 'b'], ['shield', 3, 2.4, 'a', 2]), W(['toad', 5, 3, 'b'], ['trapper', 7, 1.4, 'a', 3], ['swift', 8, .7, 'b', 10]), W(['croc', 7, 2, 'a'], ['toad', 2, 5, 'b', 6], ['sword', 12, .9, 'b', 4]), W(['snapper', 1, 1, 'a'], ['runner', 16, 1.2, 'b', 10], ['croc', 3, 6, 'b', 18], ['trapper', 6, 2.6, 'b', 30]) ] },
-  mine: { hard: .93, soft: 0.88, grow: [1.48, .157, 1.93], name: 'The Mine', gold: 390, boss: 'otto', bossS: 10.5, towers: ['bar', 'net', 'ink', 'trap', 'cog', 'moss'], tap: 'cart', tapTurn: .8, turnAt: 7, turn: ['The west wall comes down', 'They are through the old tunnel'],
+  mine: { hard: .9, soft: 0.88, grow: [1.48, .157, 1.93], name: 'The Mine', gold: 390, boss: 'otto', bossS: 10.5, towers: ['bar', 'net', 'ink', 'trap', 'cog', 'moss'], tap: 'cart', tapTurn: .8, turnAt: 7, turn: ['The west wall comes down', 'They are through the old tunnel'],
     line: 'Follow the lamps. Not all of them were lit by us.',
     waves: [
       W(['runner', 12, .8, 'a']), W(['miner', 3, 2.6, 'a'], ['runner', 8, .8, 'a', 4]), W(['sword', 8, 1.3, 'a']), W(['lantern', 1, 1, 'a', 3], ['sword', 6, 1.4, 'a']), W(['sapper', 2, 4, 'a'], ['miner', 4, 2, 'a', 3]),

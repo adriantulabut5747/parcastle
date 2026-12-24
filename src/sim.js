@@ -185,7 +185,7 @@ export class Sim {
     if (this.over) { this.t += DT; this.tick++; return; } const dt = DT; this.t += dt; this.tick++; for (const k of ['menCd', 'rainCd', 'tapCd']) this[k] = max(0, this[k] - dt);
     // waves
     if (this.wait > 0) { this.wait -= dt; if (this.wait <= 0) this.wave(); } for (const g of this.q) { g.d -= dt; while (g.d <= 0 && g.n > 0) { g.n--; g.d += g.gap; this.spawn(g.k, g.r); } } if (this.q.length) { this.q = this.q.filter((g) => g.n > 0); if (!this.q.length && this.wn < this.waves.length - 1 && this.wait <= 0) { this.wait = this.waitMax = this.restT(); this.e('soon', { t: this.wait }); } }
-    if (this.wait > CLEAR && this.mode !== 'endless' && !this.lesson && this.wn >= 0 && !this.q.length && !this.E.length) { const g = this.breath(this.wait - CLEAR); this.wait = CLEAR; this.e('clear', { g }); } // nobody left on the road: nobody has to wait
+    if (this.wait > CLEAR && this.mode !== 'endless' && !this.lesson && this.wn >= 0 && !this.q.length && !this.E.length) { const g = this.breath(this.wait - CLEAR, .4); this.wait = CLEAR; this.e('clear', { g }); } // nobody left on the road: nobody has to wait
     if (this.turned && this.M.storm) this._weather(dt);
     this._enemies(dt); this._units(dt); this._towers(dt); this._shots(dt); this._zones(dt); this.E = this.E.filter((e) => !e.gone); this.U = this.U.filter((u) => u.dead < 1e8);
     if (this.lives <= 0) { this.over = 'lost'; this.e('lost', {}); } else if (this.mode !== 'endless' && this.wn >= this.waves.length - 1 && !this.q.length && !this.E.length) { this.over = 'won'; this.e('won', { stars: this.stars() }); } else if (this.mode === 'endless' && !this.q.length && this.wn >= this.waves.length - 1) this.waves.push(endless(this, this.waves.length));
@@ -193,7 +193,7 @@ export class Sim {
   }
   restT() { return this.waves[this.wn + 1]?.some((g) => ENEMIES[g[0]].boss) ? 34 : 26; }
   stars() { const f = this.lives / this.max; return this.mode === 'hard' ? (f >= 1 ? 3 : f >= .6 ? 2 : 1) : this.lives >= 18 ? 3 : this.lives >= 8 ? 2 : 1; }
-  breath(s) { const g = round(s); this.gold += g; this.earned += g; for (const h of this.H) h.cs = h.cs.map((v) => max(0, v - s * .5)); this.menCd = max(0, this.menCd - s * .5); this.rainCd = max(0, this.rainCd - s * .5); this.score += g * 5; return g; } // time given up is paid in gold, and rests the skills
+  breath(s, k = 1) { const g = round(s * k); this.gold += g; this.earned += g; for (const h of this.H) h.cs = h.cs.map((v) => max(0, v - s * .5)); this.menCd = max(0, this.menCd - s * .5); this.rainCd = max(0, this.rainCd - s * .5); this.score += g * 5; return g; } // time given up is paid in gold, and rests the skills
   call() { if (this.q.length || this.wn >= this.waves.length - 1) return false; let g = 0; if (this.wait > 0) { this.stats.early++; g = this.breath(this.wait); } this.wait = 0; this.wave(); this.e('early', { g }); return true; }
   wave() { if (this.wn >= this.waves.length - 1) return; this.wn++; this.wait = 0; this.q = this.waves[this.wn].map(([k, n, gap, r, d]) => ({ k, n: ENEMIES[k].boss || this.lesson ? n : Math.ceil(n * (ENEMIES[k].hp < 110 ? 1.35 : 1.1) * (this.mode === 'hard' ? 1.12 : 1)), gap: ENEMIES[k].hp < 110 && !this.lesson ? gap * .82 : gap, r: r || 'a', d: d || 0 })); this.e('wave', { n: this.wn }); if (!this.turned && this.M.turnAt && this.wn >= (this.mode === 'hard' ? 1 : this.M.turnAt) - 1) { this.turned = true; this.stT = 9; if (this.M.rise) for (const R of this.rl) R.swim = R.swim.map(([a, b]) => [max(0, a - this.M.rise), b + this.M.rise]); this.e('turn', {}); } }
   _enemies(dt) {
@@ -281,7 +281,7 @@ export class Sim {
   pick(T, r, air, n = 1, f = null) { const c = this.E.filter((e) => this.can(e, air) && d2(e, T) < r * r && (!f || f(e))); const m = T.aim; c.sort(m === 'strong' ? (a, b) => b.hp - a.hp || a.id - b.id : m === 'fly' ? (a, b) => (b.fly && b.down <= 0 ? 1 : 0) - (a.fly && a.down <= 0 ? 1 : 0) || this.left(a) - this.left(b) || a.id - b.id : (a, b) => this.left(a) - this.left(b) || a.id - b.id); return n === 1 ? c[0] : c.slice(0, n); }
   // too many of a kind (more than two) get in each other's way: all of that kind work slower
   room() { return 2; }
-  crowd(k) { let n = 0; for (const T of this.towers) if (T.k === k) n++; return n <= this.room(k) ? 1 : max(.2, 1 - (k === 'bar' ? .34 : .2) * (n - this.room(k))); }
+  crowd(k) { let n = 0; for (const T of this.towers) if (T.k === k) n++; return n <= this.room(k) ? 1 : max(.2, 1 - (k === 'bar' ? .45 : .3) * (n - this.room(k))); }
   _towers(dt) {
     for (const T of this.towers) {
       if (!T.k) continue; for (const k of ['dark', 'dusty', 'buff']) if (T[k] > 0) T[k] -= dt; if (T.out > 0) { T.out -= dt; if (T.out <= 0) this.e('towerup', { i: T.i }); continue; } const S = this.st(T), B = TOWERS[T.k], r = this.range(T); const k = (T.buff > 0 ? 1.8 : 1) * (T.dusty > 0 ? .5 : 1) * this.crowd(T.k); T.cd -= dt * k; if (S.sk) T.cd2 -= dt * k; const shot = (o) => { T.n++; this.shot({ tw: T.i, x0: T.x, z0: T.z, lv: T.lv + (T.f ? 1 : 0), ...o }); }; const D = (e) => sqrt(d2(e, T));
