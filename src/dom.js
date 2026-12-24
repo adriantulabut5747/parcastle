@@ -8,3 +8,5 @@ export const btn = (t, tap, o = {}) => h('button.btn' + (o.g ? '.g' : '') + (o.b
 export const rnd = (inner, tap, o = {}) => h('button.rnd' + (o.cls || ''), { tap, 'aria-label': o.title, title: o.title, css: o.s ? { '--s': typeof o.s === 'number' ? `calc(var(--u) * ${o.s})` : o.s } : null, snd: o.snd }, inner, o.tag !== undefined && h('span.tag', o.tag), o.key && h('span.key', o.key));
 export const stars = (n, of = 3, s = 6) => h('span.stars', Array.from({ length: of }, (_, i) => { const e = sign('star', s); if (i >= n) e.classList.add('off'); return e; }));
 export const clear = (e) => { while (e.firstChild) e.firstChild.remove(); return e; };
+// append() takes lists and skips what is not there, everywhere
+{ const P = globalThis.Element?.prototype, A = P?.append; if (A) P.append = function (...k) { A.apply(this, k.flat(9).filter((x) => x !== null && x !== undefined && x !== false)); }; }

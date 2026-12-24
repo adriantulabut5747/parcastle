@@ -50,3 +50,4 @@ h1, h2, h3, .ti { font-family: Tourney, Sora, sans-serif; font-style: italic; fo
 .waitn { position: absolute; left: 50%; top: 24%; translate: -50% 0; z-index: 6; padding: calc(var(--u) * 2) calc(var(--u) * 6); background: rgba(12, 9, 6, .84); border: 1px solid var(--gold2); border-radius: calc(var(--u) * 1.4); color: var(--gold); font-weight: 700; pointer-events: none; } .waitn.top { top: calc(var(--u) * 5 + var(--st)); z-index: 60; } .waitn.top span::after { display: none; }
 .hero.theirs { filter: saturate(.55) brightness(.8); pointer-events: none; } .says { position: absolute; right: calc(var(--u) * 4 + var(--sr)); top: calc(var(--u) * 18 + var(--st)); display: flex; flex-direction: column; gap: calc(var(--u) * 1.4); z-index: 5; }
 .inp { min-width: 0; width: calc(var(--u) * 38); box-sizing: border-box; }
+.note { z-index: 4; }
