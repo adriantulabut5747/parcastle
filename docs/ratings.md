@@ -50,6 +50,8 @@ Scores from 1 to 10, given from nothing each round, never rounded up. They are o
 | Vesper the Moth Queen 9 | Lantern Row 9.5 |
 | The Boiler 9 | Storm Keep 9 |
 
+Four rounds of fifteen battles were played by the automatic player on the live page (every place, normal, hard and endless), 60 battles in all, without one error.
+
 The rule was two full rounds in a row with nothing new. That was not reached: every close look, up to the last one, still found something small.
 
 ## What the rounds found, and what was done

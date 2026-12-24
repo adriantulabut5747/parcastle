@@ -267,4 +267,4 @@ The browser used during the night has no 3D. So everything that is a button, a s
 - [~] The rest to that same level
 - [x] Played live at phone size and computer size, won and lost, every round
 - [~] /rate from nothing every round, flaws listed, under 9 fixed or rebuilt
-- [ ] Two full rounds in a row with nothing new
+- [ ] Two full rounds in a row with nothing new (not reached: each close look still found something small; everything found is fixed, see docs/ratings.md)
