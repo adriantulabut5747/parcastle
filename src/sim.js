@@ -54,7 +54,7 @@ export class Sim {
     } return false;
   }
   // each one more of the same kind costs a little more, so a road held by one kind alone is a dear one
-  price(k, l) { let c = TOWERS[k].lv[l].cost; if (!l) c = round(c * (1 + .3 * this.towers.filter((t) => t.k === k).length) / 5) * 5; return k === 'cog' && this.up('cog', 4) ? round(c * .9) : c; }
+  price(k, l) { let c = TOWERS[k].lv[l].cost; if (!l) c = round(c * (1 + .15 * this.towers.filter((t) => t.k === k).length) / 5) * 5; return k === 'cog' && this.up('cog', 4) ? round(c * .9) : c; }
   st(T) { const B = TOWERS[T.k]; return T.f ? B[T.f] : B.lv[T.lv]; }
   nextUp(T, b) { const B = TOWERS[T.k]; if (T.lv < 2) return { ...B.lv[T.lv + 1], cost: this.price(T.k, T.lv + 1) }; if (T.f || !b) return null; const n = B[b]; return n && !(this.M.locked || []).includes(n.id) ? n : null; }
   refund(T) { return this.t - T.born < 3 && T.lv === 0 ? T.spent : round(T.spent * .65); }
@@ -273,9 +273,9 @@ export class Sim {
   _walk(u, dt) { let m = u.sp * (u.hero ? 1.25 : 1.1) * dt; while (m > 0 && u.path.length) { const [x, z] = u.path[0], dx = x - u.x, dz = z - u.z, d = sqrt(dx * dx + dz * dz); if (d <= m) { u.x = x; u.z = z; m -= d; u.path.shift(); } else { u.x += dx / d * m; u.z += dz / d * m; u.dx = dx / d; u.dz = dz / d; m = 0; } } u.mv = u.sp * 1.25; if (!u.path.length) { u.go = 0; u.ord = 0; } }
   // ---------------------------------------------------------------- towers
   pick(T, r, air, n = 1, f = null) { const c = this.E.filter((e) => this.can(e, air) && d2(e, T) < r * r && (!f || f(e))); const m = T.aim; c.sort(m === 'strong' ? (a, b) => b.hp - a.hp || a.id - b.id : m === 'fly' ? (a, b) => (b.fly && b.down <= 0 ? 1 : 0) - (a.fly && a.down <= 0 ? 1 : 0) || this.left(a) - this.left(b) || a.id - b.id : (a, b) => this.left(a) - this.left(b) || a.id - b.id); return n === 1 ? c[0] : c.slice(0, n); }
-  // too many of a kind (more than three, or two barracks) get in each other's way: all of that kind work slower
-  room(k) { return k === 'bar' ? 2 : 3; }
-  crowd(k) { let n = 0; for (const T of this.towers) if (T.k === k) n++; return n <= this.room(k) ? 1 : max(k === 'bar' ? .2 : .3, 1 - (k === 'bar' ? .25 : .16) * (n - this.room(k))); }
+  // too many of a kind (more than two) get in each other's way: all of that kind work slower
+  room() { return 2; }
+  crowd(k) { let n = 0; for (const T of this.towers) if (T.k === k) n++; return n <= this.room(k) ? 1 : max(.2, 1 - (k === 'bar' ? .3 : .2) * (n - this.room(k))); }
   _towers(dt) {
     for (const T of this.towers) {
       if (!T.k) continue; for (const k of ['dark', 'dusty', 'buff']) if (T[k] > 0) T[k] -= dt; if (T.out > 0) { T.out -= dt; if (T.out <= 0) this.e('towerup', { i: T.i }); continue; } const S = this.st(T), B = TOWERS[T.k], r = this.range(T); const k = (T.buff > 0 ? 1.8 : 1) * (T.dusty > 0 ? .5 : 1) * this.crowd(T.k); T.cd -= dt * k; if (S.sk) T.cd2 -= dt * k; const shot = (o) => { T.n++; this.shot({ tw: T.i, x0: T.x, z0: T.z, lv: T.lv + (T.f ? 1 : 0), ...o }); }; const D = (e) => sqrt(d2(e, T));
