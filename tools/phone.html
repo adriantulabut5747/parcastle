@@ -6,7 +6,7 @@
 const q = new URLSearchParams(location.search), n = +q.get('n') || 1, F = [];
 for (let i = 0; i < n; i++) { const f = document.createElement('iframe'); f.src = '../?dev=' + (q.get('q') || 1) + '&p=' + i + (q.has('side') ? '&side' : ''); f.allow = 'autoplay'; if (q.get('w')) { f.style.width = q.get('w') + 'px'; f.style.height = q.get('h') + 'px'; f.style.zoom = q.get('z') || 1; } document.getElementById('f').append(f); F.push(f); }
 const A = () => F[0].contentWindow.app, H = () => A().hud, s = () => A().sim, S = () => F[0].contentWindow.S;
-const play = async (lv) => { const { Bot } = await import('./botcore.mjs'), S0 = s(), b = new Bot(S0, lv, '', 3); const go = () => { if (s() !== S0 || S0.over) return; for (let i = 0; i < 45 && !S0.over; i++) b.step(); setTimeout(go, 60); }; go(); }; // plays the live battle to its end, fast
+const play = async (lv) => { const { Bot } = await import('./botcore.mjs'), S0 = s(), b = new Bot(S0, lv, '', 3); const go = () => { if (s() !== S0 || S0.over) return; for (let i = 0; i < 45 && !S0.over; i++) { if ((b.t += 1 / 30) >= b.wait) { b.t = 0; b.act(); } S0.step(); } setTimeout(go, 60); }; go(); }; // plays the live battle to its end, fast
 const step = (k) => { for (let i = 0; i < k * 30 && !s().over; i++) s().step(); s().ev.length = 0; };
 const T = ['bar', 'net', 'ink', 'trap', 'cog', 'moss'];
 const go = {
