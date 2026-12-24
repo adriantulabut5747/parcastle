@@ -44,4 +44,4 @@
 
 ## Quality
 
-Four levels, picked by the device and lowered by itself when frames run late: 0 low, 1 medium (most phones), 2 high, 3 full. Settings has the same choice. At medium 95 enemies cost about 490,000 triangles and 150 draw calls a frame, and under 3 ms of work for the processor here.
+Four levels, picked by the device and lowered by itself when frames run late: 0 low, 1 medium (most phones), 2 high, 3 full. Settings has the same choice. At medium 95 enemies cost about 490,000 triangles and 150 draw calls a frame, and under 3 ms of work for the processor here. At low it is about 320,000: half the bushes and small plants, and moving shadows drawn every other frame.
