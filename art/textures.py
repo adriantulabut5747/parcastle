@@ -127,12 +127,19 @@ def _():
                 cx = (.5 + side - off[j]) % 1; cy = (j + q) / k; nail = np.maximum(nail, np.exp(-((((xx - cx + .5) % 1 - .5) ** 2 + (yy - cy) ** 2) / .0045 ** 2)))
     h = gap * (.62 + (norm(fib2) - .5) * .3 - ring2 * .12 + sh[row] * .12) + nail * .12
     return np.clip(h, 0, 1), np.clip((.44 + sh[row] * .2 - ring2 * .14 + (norm(fib2) - .5) * .28) * (.32 + gap * .68) - nail * .3, 0, 1)
+def chips(n, seed, tilt=1., drop=1.2, sx=1., sy=1.):
+    """broken stone: every chip is a tilted face, and where two meet the higher one wins, so edges are deep here and shallow there and never a net of lines"""
+    r = np.random.default_rng(seed); k = int(np.ceil(np.sqrt(n))); gx, gy = np.meshgrid(np.arange(k), np.arange(k)); P = np.stack([(gx.ravel() + r.random(k * k)) / k, (gy.ravel() + r.random(k * k)) / k], 1); A = np.concatenate([P + [i, j] for i in (-1, 0, 1) for j in (-1, 0, 1)]); ids = np.tile(np.arange(k * k), 9)
+    nm = r.normal(size=(k * k, 2)) * tilt; up = r.random(k * k) * .5 / k; q = np.stack([xx.ravel(), yy.ravel()], 1); t = cKDTree(A * [sx, sy]); d, ix = t.query(q * [sx, sy], k=7); o = q[:, None] - A[ix]; j = ids[ix]; v = up[j] + (o * nm[j]).sum(-1) - drop * d
+    s = np.sort(v, 1); win = np.take_along_axis(j, v.argmax(1)[:, None], 1)[:, 0]; return v.max(1).reshape(N, N) * k, (s[:, -1] - s[:, -2]).reshape(N, N) * k, win.reshape(N, N)
+def fissure(seed, w=.02, keep=.4):
+    """a few long cracks that start and stop, thick in places and hair thin in others"""
+    a = spec(4.2, 1, 22, seed=seed) + spec(2.4, 12, 90, seed=seed + 7) * .025; m = spec(3, 1, 10, seed=seed + 1); g = np.hypot(np.roll(a, -1, 1) - a, np.roll(a, -1, 0) - a) * N / 60 + .15; return np.clip(1 - np.abs(a) / g / (w * (1 + np.clip(m, 0, 2) * 2.2)), 0, 1) * ss(m, keep - .5, keep + .2)
 @layer('rock')
 def _():
-    w = spec(3, 2, 16, seed=40) * .02; d1, d2, i, o = cells(26, 41, 1.); r = np.random.default_rng(42); n = r.normal(size=(60, 2)); f = o[..., 0] * n[i, 0] + o[..., 1] * n[i, 1]
-    f = warp(f, w, w); e = warp(d2 - d1, w, w[::-1]); face = norm(f); crack = 1 - ss(e, 0, .018); g = spec(1.6, 6, 200, seed=43); g2 = spec(2.3, 2, 30, seed=44)
-    h = np.clip(face * .5 + norm(g) * .2 + norm(g2) * .3 - crack * .35, 0, 1); lich = ss(spec(2, 4, 100, seed=45), 1.1, 1.8)
-    return h, np.clip(.5 + (face - .5) * .3 + (norm(g) - .5) * .3 - crack * .3 + lich * .16, 0, 1)
+    w = spec(3, 2, 20, seed=40) * .013; a, ea, ia = chips(22, 41, .8, 1.); b, eb, ib = chips(130, 42, .9, 1.1); c, ec, ic = chips(700, 46, 1., 1.2); a, b = warp(a, w, w[::-1]), warp(b, w, w); sh = np.random.default_rng(47).random(900); g = spec(1.5, 6, 220, seed=43); g2 = spec(2.4, 2, 24, seed=44); fi = fissure(48, .022, .5); pit = ss(spec(1.2, 40, 120, seed=49), 1.5, 2.4)
+    gr = norm(spec(2.1, 4, 160, seed=43)); h = np.clip(norm(a) * .58 + norm(b) * .24 + norm(c) * .05 + norm(g2) * .1 + (gr - .5) * .16 - fi * .3 - pit * .06, 0, 1); lich = ss(spec(2, 3, 90, seed=45), 1.2, 1.9); da, db = (1 - ss(ea, 0, .09)) * .5, 1 - ss(eb, 0, .10)
+    return h, np.clip(.50 + (sh[ia] - .5) * .24 + (sh[ib % 900] - .5) * .17 + (norm(a) - .5) * .2 + (norm(b) - .5) * .12 + (gr - .5) * .3 - da * .1 - db * .09 - fi * .26 - pit * .08 + lich * .14, 0, 1)
 @layer('masonry')
 def _():
     k = 6; r = np.random.default_rng(46); wx = spec(2.4, 2, 30, seed=47) * .006; wy = spec(2.4, 2, 30, seed=48) * .006; Y = (yy + wy) % 1; X = (xx + wx) % 1
@@ -223,9 +230,13 @@ def _():
 def _():
     k = 7; u = (xx + yy) * k; v = (xx - yy) * k; a = np.abs(np.sin(u * np.pi)); b = np.abs(np.sin(v * np.pi)); puff = np.sqrt(np.minimum(a, b)); w = np.sin(xx * N * .8) * np.sin(yy * N * .8); return np.clip(puff * .88 + w * .05, 0, 1), np.clip(.3 + puff * .26 + w * .04 + (norm(spec(1.8, 4, 90, seed=96)) - .5) * .2, 0, 1)
 @layer('strata')
-def _():
-    w = spec(3, 1, 9, ax=.6, seed=97) * .045; q = (yy + w) * 7; band = np.floor(q).astype(int) % 7; fr = q % 1; r = np.random.default_rng(98); sh = r.random(8)[band]; g = spec(1.7, 4, 200, ax=1.5, ay=.4, seed=99); d1, d2, i, o = cells(40, 100, 1., .55, 1.); cr = 1 - ss(warp(d2 - d1, w * .5, w * .3), 0, .014); led = ss(fr, 0, .14) * ss(1 - fr, 0, .3)
-    h = np.clip(led * .45 + sh * .2 + norm(g) * .35 - cr * .3, 0, 1); return h, np.clip(.3 + led * .14 + (sh - .5) * .22 + (norm(g) - .5) * .4 - cr * .24 + .08, 0, 1)
+def _():  # beds of stone laid down one on another: thick and thin, each broken into blocks of its own, with ledges that have crumbled
+    w = spec(3, 1, 7, ax=.5, seed=97) * .03 + spec(2.4, 6, 60, seed=96) * .0035; r = np.random.default_rng(98); th = np.array([.17, .06, .13, .045, .2, .08, .115, .05, .15]); ed = np.concatenate([[0], np.cumsum(th / th.sum())]); y = (yy + w) % 1; bd = np.clip(np.searchsorted(ed, y, side='right') - 1, 0, len(th) - 1); lo, hi = ed[bd], ed[bd + 1]; fr = (y - lo) / (hi - lo); T = (hi - lo)
+    sh = r.random(len(th)); out = r.random(len(th)); h = np.zeros((N, N)); tone_ = np.zeros((N, N)); jx = spec(2.6, 3, 40, ax=2.5, ay=.6, seed=95) * .012; vis = spec(2.6, 2, 14, seed=94)
+    for k in range(len(th)):
+        m = bd == k; n = max(3, int(round(.75 / th[k] * .22))) + int(r.integers(0, 3)); c = np.sort((np.arange(n) + r.random(n) * .85) / n); X = (xx + jx) % 1; i = np.searchsorted(c, X) % n; d = np.minimum(np.abs(X - c[i]), np.minimum(np.abs(X - c[i - 1]), 1 - np.abs(X - c[i - 1]))); bl = r.random(n); ti = r.normal(size=n) * .5; j = ss(d, 0, .0045 + .006 * np.clip(vis, 0, 1.5)); h[m] = (out[k] * .3 + bl[i] * .22 + ti[i] * (fr - .5) * .12 - (1 - j) * (.3 + .2 * np.clip(vis, -1, 1)))[m]; tone_[m] = ((sh[k] - .5) * .2 + (bl[i] - .5) * .1 - (1 - j) * .16)[m]
+    g = spec(2.1, 4, 150, ax=1.5, ay=.45, seed=99); g2 = spec(2.2, 5, 60, ax=.45, ay=2., seed=93); a, ea, ia = chips(180, 92, 1.1, 1., .7, 1.); cs = r.random(400); crumb = np.clip(norm(a) * .03 / T, 0, .5); led = ss(fr, 0, .05 + crumb) * ss(1 - fr, 0, .03 + crumb * .5); fi = fissure(90, .016, .6)
+    H = np.clip(norm(h) * .40 + led * .24 + norm(a) * .26 + (norm(g) - .5) * .16 + (norm(g2) - .5) * .06 - fi * .2 + .04, 0, 1); return H, np.clip(.38 + tone_ + led * .12 + (norm(a) - .5) * .16 + (cs[ia % 400] - .5) * .15 + (norm(g) - .5) * .26 + (norm(g2) - .5) * .14 - fi * .22, 0, 1)
 @layer('tile')
 def _():  # curved clay roof tiles, laid like fish scales in rows
     k = 6; m = 7; r = np.random.default_rng(101); row = np.floor(yy * k).astype(int); fy = yy * k % 1; X = xx % 1; col = np.floor(X * m).astype(int) % m; fx = X * m % 1; sh = r.random((k, m))[row, col]; arch = np.sqrt(np.clip(1 - ((fx - .5) / .5) ** 2, 0, 1)); g = spec(1.6, 5, 180, seed=102); lip = ss(fy, 0, .06); h = (arch * .55 + .1) * (.6 + (1 - fy) * .4) * lip + norm(g) * .1
