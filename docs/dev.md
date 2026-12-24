@@ -1,7 +1,7 @@
 # How it is built
 
 - `src/` is the game, `art/` makes everything you see and hear, `tools/` tests and builds, `assets/` is what the art writes. `game.js`, `game.css` and `index.html` at the top are built: `node tools/build.mjs`, then push. Pages serves main at the root.
-- `npm install` once. The art needs Python with numpy, scipy, pillow, embreex and lameenc; run the scripts from `art/`.
+- `npm install` once. The art needs Python with numpy, scipy, pillow, embreex, contourpy and lameenc; run the scripts from `art/`.
 
 ## The rules and the picture are apart
 

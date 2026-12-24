@@ -1,6 +1,6 @@
 # Balance
 
-A player made of rules (`tools/bot.mjs`) played every place, mode and one-tower-only plan: 1,600 battles in the last run (Dec 24), about 8,000 through the night while the numbers were being set. The same rules run the game on the phone, so a battle here is a battle there.
+A player made of rules (`tools/bot.mjs`) played every place, mode and one-tower-only plan: 1,600 battles in the last run (Dec 24, on the finished rules), about 11,000 through the night while the numbers were being set. The same rules run the game on the phone, so a battle here is a battle there.
 
 - **Plays very well:** acts twice a second, picks towers for what is coming, uses every hero skill, call and tap in time.
 - **Plays all right:** acts every two seconds, loose choices, uses half of what it has.
@@ -10,11 +10,11 @@ Share of battles won, how many were played, and lives left in the ones won (20 t
 
 | | Larchfall | Rootwater | The Mine | Lantern Row | Storm Keep |
 |---|---|---|---|---|---|
-| Normal, plays very well | 100% of 40, 18 lives | 100% of 40, 18 lives | 85% of 40, 14 lives | 90% of 40, 15 lives | 88% of 40, 18 lives |
-| Normal, plays all right | 78% of 40, 13 lives | 80% of 40, 14 lives | 80% of 40, 14 lives | 70% of 40, 16 lives | 57% of 40, 10 lives |
-| Normal, plays badly | 65% of 40, 13 lives | 23% of 40, 8 lives | 35% of 40, 10 lives | 13% of 40, 13 lives | 8% of 40, 4 lives |
-| Hard, plays very well | 83% of 40, 4 lives | 85% of 40, 5 lives | 70% of 40, 4 lives | 80% of 40, 5 lives | 80% of 40, 5 lives |
-| Endless, plays very well | wave 22 (15 to 26) | wave 19 (18 to 28) | wave 20 (14 to 29) | wave 18 (9 to 24) | wave 22 (14 to 30) |
+| Normal, plays very well | 100% of 40, 18 lives | 100% of 40, 18 lives | 85% of 40, 14 lives | 90% of 40, 15 lives | 85% of 40, 18 lives |
+| Normal, plays all right | 78% of 40, 13 lives | 78% of 40, 14 lives | 80% of 40, 14 lives | 70% of 40, 16 lives | 57% of 40, 9 lives |
+| Normal, plays badly | 65% of 40, 13 lives | 15% of 40, 12 lives | 35% of 40, 10 lives | 18% of 40, 11 lives | 8% of 40, 4 lives |
+| Hard, plays very well | 83% of 40, 4 lives | 85% of 40, 5 lives | 70% of 40, 4 lives | 80% of 40, 5 lives | 78% of 40, 5 lives |
+| Endless, plays very well | wave 22 (15 to 26) | wave 19 (18 to 21) | wave 20 (14 to 29) | wave 19 (9 to 29) | wave 21 (14 to 30) |
 | Net Posts only | 5% of 20, 5 lives | 0% of 20 | 0% of 20 | 0% of 20 | 0% of 20 |
 | Cog Towers only | 10% of 20, 3 lives | 0% of 20 | 0% of 20 | 0% of 20 | 0% of 20 |
 | Ink Lanterns only | 25% of 20, 13 lives | 0% of 20 | 0% of 20 | 0% of 20 | 0% of 20 |

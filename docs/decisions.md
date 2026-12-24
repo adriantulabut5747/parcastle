@@ -24,3 +24,4 @@ Adrian's own words are in the brief and win over anything here. Everything below
 - The islands between the Mine's roads stand up as ledges of rock, with the tower plots cut into them. Reach and roads did not change.
 - The king's guard camps on the lawns of Storm Keep, and his bridges carry his sign in the paving.
 - Losing on endless is not called losing: the page says how many waves held.
+- The house blocks of Lantern Row stand on low walled terraces with steps up to the doors, because it was the one place all on one level.
