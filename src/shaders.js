@@ -146,7 +146,11 @@ export const waterFS = `${HEAD} ${LIGHT} in vec3 vW; in vec4 vB; in vec2 vUV; ou
 float wav(vec2 p){ return vn(p) * .6 + vn(p * 2.3 + 11.) * .3 + vn(p * 5.1 + 3.) * .1; }
 void main(){ vec3 v = normalize(uCam - vW);
   if (uFall > .5) { // falling water: ropes of it, tearing as they drop
-    float x = vUV.x, y = vUV.y; float s = uTime * 2.3; float a = vn(vec2(x * 9., y * 1.1 + s)), b = vn(vec2(x * 23. + 5., y * 2.6 + s * 1.5)), c0 = vn(vec2(x * 4., y * .6 + s * .7)); float f = a * .45 + b * .35 + c0 * .35; float edge = smoothstep(0., .12, vB.x) ; float white = smoothstep(.42, .78, f + vB.w * .3); vec3 col = mix(uDeep, uShallow, .2 + f * .8); vec3 lit = (uSunCol * shadowAt(vW, vec3(0, 1, 0)) * .62 + mix(uHorizon, uSky, .5) * .85 + lampAt(vW, vec3(0, 1, 0))); col = mix(lin(col), lin(uFoam), white) * lit; float al = clamp(edge * (.5 + white * .6) * smoothstep(.02, .2, edge * f + edge * .25), 0., 1.); o = vec4(toneMap(fogged(col, vW)) , al * .96); return; }
+    float g = sqrt(vUV.y + .12), t = uTime, x = vUV.x + (vn(vec2(vUV.x * 3.1, g * 2.2 - t * 1.5)) - .5) * .16; // sqrt: it gathers speed on the way down
+    float big = vn(vec2(x * 4.6 + 3., g * 1.9 - t * 1.9)), rope = vn(vec2(x * 13., g * 2.7 - t * 2.7)), thin = vn(vec2(x * 34. + 7., g * 4.6 - t * 4.3)), hair = vn(vec2(x * 80., g * 8. - t * 7.5)); float f = big * .34 + rope * .32 + thin * .22 + hair * .12, d = vB.w;
+    float e = vB.x + (rope - .5) * .34 + (thin - .5) * .16; float edge = smoothstep(.06, .30, e); float white = smoothstep(.34, .66, f + d * .22 + (1. - vB.x) * .06); float fold = .60 + .62 * smoothstep(.25, .75, rope * .6 + big * .4) + (hair - .5) * .24; float sh = shadowAt(vW, vec3(0, 1, 0)); float rim = pow(1. - vB.x, 3.) * .25;
+    vec3 lit = uSunCol * sh * .56 + mix(uHorizon, uSky, .5) * .92 + lampAt(vW, vec3(0, 1, 0)); vec3 col = mix(lin(mix(uDeep, uShallow, .35 + f * .7)) * 1.1, lin(uFoam) * (fold + rim), white) * lit; float al = edge * mix(.34 + f * .5, 1., white) * smoothstep(0., .05, vUV.y + .03);
+    o = vec4(toneMap(fogged(col, vW)), clamp(al, 0., 1.)); return; }
   vec2 f = vB.yz * 2.; float t = uTime; float p0 = fract(t * .35), p1 = fract(t * .35 + .5); vec2 q = vW.xz; vec2 e = vec2(.06, 0); float mixp = abs(p0 * 2. - 1.);
   #define H(u) mix(wav((u) * 1.7 - f * p0 * 2.6), wav((u) * 1.7 - f * p1 * 2.6 + 5.), mixp)
   float h = H(q), hx = H(q + e.xy), hz = H(q + e.yx); vec3 n = normalize(vec3((h - hx) * uRough, .22, (h - hz) * uRough));
