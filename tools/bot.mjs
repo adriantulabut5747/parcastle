@@ -1,7 +1,7 @@
 // A player made of rules, to play every map hundreds of times.  node tools/bot.mjs map mode games [level] [only] [ups] [heroes]
 // level: good (quick and careful), ok (slow hands, loose choices), poor. only: a single tower kind, or - for all.
 import { Sim, DT } from '../src/sim.js'; import { MAPS, TOWERS, ENEMIES, TOWER_ORDER, HERO_ORDER, HERO_AT, PLACES } from '../src/data.js'; import { worldOf } from './simrun.mjs';
-import { Bot } from './botcore.mjs'; export { Bot }; const cache = {};
+import { Bot } from './botcore.mjs'; export { Bot }; const { max } = Math, cache = {};
 export function game(map, mode = 'normal', level = 'good', only = '', seed = 1, ups = {}, heroes = null, keep = null) {
   const world = (cache[map] ??= worldOf(map)); if (map === 'larchfall') world.tap ??= { x: -8.6, z: -1.9 }; const m = PLACES.indexOf(map), can = HERO_ORDER.filter((k) => HERO_AT[k] <= m); const H = heroes || [can[(seed * 3) % can.length], can[(seed * 3 + 1 + (seed % (can.length - 1))) % can.length]]; if (H[0] === H[1]) H[1] = can[(can.indexOf(H[0]) + 1) % can.length]; const s = new Sim({ map, world, mode, heroes: H, seed: seed * 977 + 5, ups }); const b = new Bot(s, level, only, seed); const L = []; let w = -1; while (!s.over && s.t < (mode === 'endless' ? 2400 : 1500)) { b.step(); if (s.wn !== w) { L.push([s.lives, s.gold, round1(s.t)]); w = s.wn; } } return { over: s.over, lives: s.lives, stars: s.over === 'won' ? s.stars() : 0, t: s.t, wn: s.wn, score: s.score, used: s.stats.used, H, L, s };
 }
