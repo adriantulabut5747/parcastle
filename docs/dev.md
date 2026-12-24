@@ -42,7 +42,7 @@
 | `node tools/foes.mjs`, `happen.mjs`, `raise.mjs` | enemies at work, what changes halfway, towers being built |
 | `MAP=mine node tools/app.mjs tools/playtest.mjs 844 390 1` | a whole battle played by a pretend finger on the real page; counts taps that did not do what was meant |
 | `node tools/app.mjs tools/lessontest.mjs 844 390 1` | the lesson, as told and then clumsily |
-| `node tools/app.mjs tools/adapttest.mjs 844 390 1` | pretend phones, strong to weak: where the quality settles |
+| `node tools/app.mjs tools/adapttest.mjs 844 390 x` | pretend phones, strong to weak: where the quality settles |
 | `node tools/cost.mjs place [quality]` | triangles by kind in a heavy crowd |
 | `node tools/film.mjs dir [names]` | picture after picture of people walking, fighting and falling in a real battle, so a frozen or sliding figure shows |
 | `node tools/entrance.mjs dir [names]` | each boss's first seconds, as the camera shows them |

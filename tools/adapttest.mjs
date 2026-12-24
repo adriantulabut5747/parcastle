@@ -1,4 +1,4 @@
-// node tools/app.mjs tools/adapttest.mjs 320 150 1   phones that do not exist: where does the picture settle on each, how soon, and does it stay put
+// node tools/app.mjs tools/adapttest.mjs 844 390 x   phones that do not exist: where does the picture settle on each, how soon, and does it stay put
 export default async ({ app, win }) => {
   const S = JSON.parse(win.localStorage.getItem('parcastle.v1')); void S; const LV = [[1.75, 2, 1, 4], [1.45, 2, 1, 4], [1.25, 2, 2, 3], [1.15, 0, 2, 3], [1, 0, 2, 2], [.85, 0, 3, 2], [.7, 0, 3, 0]];
   const cost = (p) => { const [r, m, e, b] = LV[app.lv]; return Math.max(p.lock || 16.7, p.cpu + p.tri / e * .3 + p.tri * .7 + p.px * r * r * (m ? 1.18 : 1) + p.px * .12 * b); }; const real = app.level; app.level = (l) => { app.lv = Math.max(0, Math.min(6, l)); }; const scr = app.screen; app.screen = 'battle';

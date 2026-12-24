@@ -31,3 +31,4 @@ Adrian's own words are in the brief and win over anything here. Everything below
 - The normal game is made for a first try and the hard challenge for people who know these games.
 - Three of a kind now slow each other by three tenths for each extra tower, barracks by more, because quicker waves made one kind of tower too strong in Larchfall.
 - Phones start on the sharper picture and step down only if they must, because a soft picture looked worse on everyone's phone than it helped on a few.
+- The pause menu says how many pictures a second the battle ran at, because nobody here can measure Adrian's phone, and it turns "it lags" into a number.

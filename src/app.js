@@ -77,7 +77,7 @@ export class App {
   // a second at a time: slow means one step barer at once (more if very slow). If two steps bought next to nothing, the picture was not what held it back
   // (a phone saving its battery, say), so they are given back. Smooth for a while means one step richer, tried once
   adapt(dt) {
-    const a = (this.ad ??= { t: 0, n: 0, good: 0, slow: 0, was: 0, down: 0, hold: 0, top: 0 }); if (S.set.q !== 'auto' || this.screen === 'loading' || this.paused) { a.t = a.n = 0; return; } if (dt > .4) return; a.t += dt; a.n++; if (a.t < 1) return; const f = a.n / a.t; a.t = a.n = 0; this.fps = f; if (a.hold > 0) { a.hold--; return; }
+    const a = (this.ad ??= { t: 0, n: 0, good: 0, slow: 0, was: 0, down: 0, hold: 0, top: 0 }); if (this.screen === 'loading' || this.paused) { a.t = a.n = 0; return; } if (dt > .4) return; a.t += dt; a.n++; if (a.t < 1) return; const f = a.n / a.t; a.t = a.n = 0; this.fps = f; if (this.screen === 'battle') this.rate = this.rate ? this.rate * .8 + f * .2 : f; if (S.set.q !== 'auto') return; if (a.hold > 0) { a.hold--; return; }
     if (f < 50) { a.good = 0; if (++a.slow < (f < 36 ? 1 : 2)) return; a.slow = 0; if (a.up) { a.top = this.lv + 1; a.up = 0; }
       if (a.down >= 2 && f < a.was * 1.2) { this.level(a.from + 1); S.lv = this.lv; save(); a.down = 0; a.hold = a.gave ? 1e9 : 60; a.gave = 1; return; } if (!a.down) { a.was = f; a.from = this.lv; } if (this.lv < LV.length - 1) { a.down++; a.hold = 1; this.level(this.lv + (f < 22 ? 3 : f < 36 ? 2 : 1)); S.lv = this.lv; save(); }
       else if (this.q > 0 && f < 40) { S.autoQ = this.q - 1; S.lv = 3; save(); if (this.screen !== 'battle' && !this.net) { this.reQ = this.q - 1; this.lv = 3; this.redraw(); } } }
