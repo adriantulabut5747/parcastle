@@ -135,7 +135,7 @@ void main(){
   float ao = vC.a * mix(1., h * .6 + .62, .8); float g; vec3 c = surface(al, n, v, vW, rough, 0., ao, w1 + w2 + w3 < .4 ? .3 : 0., shadowAt(vW, N), g);
   c += uSunCol * uSpark * w3 * step(.988, h21(floor(p * 34.))) * pow(max(0., sin(h21(floor(p * 34.) + 3.) * 40. + dot(v, vec3(40)))), 20.) * 2.;
   float gl = g * .5;
-  for (int i = 0; i < 4; i++) { vec4 r = uRingA[i]; if (r.w <= 0.) continue; float d = length(p - r.xy); float e = fwidth(d); float line = smoothstep(r.z + .06 + e, r.z, d) * smoothstep(r.z - .16 - e, r.z - .09, d); float dash = smoothstep(-.1, .1, sin(atan(p.y - r.y, p.x - r.x) * floor(r.z * 7.) + uTime * 1.2)); float inside = smoothstep(r.z, r.z - .3, d) * (.05 + .1 * smoothstep(r.z - 1.2, r.z, d)); float q = max(line * mix(.45, 1., dash), inside) * r.w; c = mix(c, uRingC[i].rgb * 1.6, q); gl = max(gl, line * r.w * .25); }
+  for (int i = 0; i < 4; i++) { vec4 r = uRingA[i]; if (r.w <= 0.) continue; float d = length(p - r.xy); float e = fwidth(d); float line = smoothstep(r.z + e, r.z, d) * smoothstep(r.z - .07 - e * 1.6, r.z - .05 - e * .8, d); float dash = smoothstep(-.1, .1, sin(atan(p.y - r.y, p.x - r.x) * floor(r.z * 7.) + uTime * 1.2)); float inside = smoothstep(r.z, r.z - .3, d) * (.05 + .1 * smoothstep(r.z - 1.2, r.z, d)); float q = max(line * mix(.45, 1., dash), inside) * r.w; c = mix(c, uRingC[i].rgb * 1.15, q); gl = max(gl, line * r.w * .10); }
   o = vec4(toneMap(fogged(c, vW)), gl);
 }`;
 export const groundDepthVS = `${HEAD} in vec3 position; void main(){ gl_Position = uProj * uView * vec4(position, 1); }`;
