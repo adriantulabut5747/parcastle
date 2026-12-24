@@ -45,7 +45,12 @@ def otto():
 def vesper():
     """the moth queen: pale, crowned, a gown like folded wings, and wings with eyes that watch the lamps"""
     m = Man('vesper', wide=.9, leg=1.25, body=1.08, head=.98, arm=1.12, extra=[('wl', 'chest', (.07, .72, -.13)), ('wr', 'chest', (-.07, .72, -.13)), ('vl', 'chest', (.06, .62, -.13)), ('vr', 'chest', (-.06, .62, -.13)), ('ant', 'head', (0, 1.3, .1)), ('gown0', 'hips', (0, .4, 0)), ('gown1', 'gown0', (0, .18, 0))]); s = m; m.head('#f1e6da', brow=.2, browc='#6a5648', eye=(.31, .03, .058), eyec='#3a1416'); H, R = m.H, m.R; y = H[1]
-    s.put(ball((R[0] * 1.06, R[1] * 1.05, R[2] * 1.03), 9, H + A(0, .025, -.045), 2.25), 'hair', '#a8875a', 'head', uvrot=True); [s.put(curl(H + A(q * .2, -.02, -.1), (q * .3, -1, -.1), .42, .07, -.5 * q, (0, 0, 1)), 'hair', '#a8875a', 'head') for q in (1, -1)]; s.put(sheet(lambda u, v: np.stack([(u - .5) * (.6 + .3 * v), y + .3 - v * .75 - .1 * np.abs(2 * u - 1), -.12 - R[2] * .95 * np.sqrt(np.clip(1 - (2 * u - 1) ** 2 * .8, 0, 1)) - v * .06 + .02 * np.sin(u * 20)], -1), 14, 8, .008), 'cloth', '#efe6d4', 'head', wear=0)
+    s.put(ball((R[0] * 1.06, R[1] * 1.05, R[2] * 1.03), 9, H + A(0, .025, -.045), 2.25), 'hair', '#a8875a', 'head', uvrot=True); [s.put(curl(H + A(q * .2, -.02, -.1), (q * .3, -1, -.1), .42, .07, -.5 * q, (0, 0, 1)), 'hair', '#a8875a', 'head') for q in (1, -1)]; 
+    # the veil: folded like a wing at rest, longest in the middle, edged with gold and marked like the wings
+    def veil(u, v): w = 2 * u - 1; L = .98 - .42 * np.abs(w) ** 1.5 + .05 * np.abs(np.sin(u * PI * 6)); fold = .028 * np.sin(u * PI * 14) * (.25 + v); return np.stack([w * (.30 + .10 * v + .06 * v * v), y + .27 - .10 * w * w - v * L, -.10 - R[2] * .98 * np.sqrt(np.clip(1 - w ** 2 * .82, 0, 1)) * (1 - .12 * v) - v * .10 + fold], -1)
+    def mark(V): x, h = np.abs(V[:, 0]), y + .27 - V[:, 1]; L = .98 - .42 * np.clip(x / .4, 0, 1) ** 1.5; e = np.clip((h - L + .11) * 26, 0, 1); d = np.hypot((x - .15) * 1.1, (h - .50) * .8); return np.clip(e + (d < .035) + (np.abs(d - .085) < .014) + .45 * np.clip(np.sin(h * 34 + 2 * noise3(V, 5)) - .35, 0, 1), 0, 1)
+    s.put(sheet(veil, 40, 30, .01), 'feather', '#eaddc0', 'head', col2='#7a4a24', pat=mark, wear=0, crease=110)
+    for q in (1, -1): s.put(tube([H + A(q * R[0] * x, R[1] * h, R[2] * z) for x, h, z in ((.10, .98, .55), (.55, .80, .72), (.92, .40, .58), (1.08, -.10, .42), (1.05, -.62, .36), (.92, -1.05, .34))], [.02, .05, .058, .055, .045, .005], 8, 18, flat=.6), 'hair', '#a8875a', 'head', uvrot=True)
     s.put(ring(R[0] * 1.0, .013, 28, 6, 1.4, H + A(0, .14, .0)), 'gold', GOLD, 'head'); [s.put(extrude([(-.02, 0), (.02, 0), (0, .07 + .06 * (i == 2) + .025 * (i in (1, 3)))], .014, .004).move(*(m.onhead((i - 2) * .27, .52, .02))), 'gold', GOLD, 'head') for i in range(5)]; s.put(ball((.022, .028, .014), 4, m.onhead(0, .52, .035)), 'glaze', '#d8641e', 'head', glow=.3)
     for q in (1, -1):
         a = smooth([H + A(q * .06, .26, .1), H + A(q * .16, .46, .2), H + A(q * .34, .56, .22), H + A(q * .46, .5, .2)], 14); s.put(tube(a, [.013, .011, .008, .003], 5, 14), 'fur', '#7a5a3a', 'ant')
@@ -60,7 +65,7 @@ def vesper():
     for q, s_ in ((1, 'l'), (-1, 'r')):
         def up(u, v, q=q): a = .15 + u * 1.15; L = (.98 - .22 * np.abs(u - .3) - .05 * np.abs(np.sin(u * PI * 5))); r = .05 + v * L; return np.stack([q * r * np.cos(a), .72 + r * np.sin(a) * .95, -.14 - .16 * v ** 1.5 + .03 * np.sin(v * PI * 2)], -1)
         def dn(u, v, q=q): a = -1.25 + u * 1.35; L = (.72 - .15 * np.abs(u - .4) - .06 * np.abs(np.sin(u * PI * 5))); r = .05 + v * L; return np.stack([q * r * np.cos(a), .64 + r * np.sin(a), -.15 - .13 * v ** 1.5], -1)
-        for f, b, c, c2, sp in ((up, 'w', '#c9a068', '#3a2018', (.52, 1.12, .13)), (dn, 'v', '#a87848', '#2c1812', (.38, .42, .1))): s.put(sheet(f if q > 0 else (lambda u, v, f=f: f(1 - u, v)), 30, 26, .012), 'feather', c, b + s_, col2=c2, pat=eyes_(*sp), crease=100, wear=0)
+        for f, b, c, c2, sp in ((up, 'w', '#c9a068', '#3a2018', (.52, 1.12, .13)), (dn, 'v', '#a87848', '#2c1812', (.38, .42, .1))): s.put(sheet(f if q > 0 else (lambda u, v, f=f: f(1 - u, v)), 46, 40, .012), 'feather', c, b + s_, col2=c2, pat=eyes_(*sp), crease=100, wear=0)
         for f, b, (cx, cy, r) in ((up, 'w', (.52, 1.12, .035)), (dn, 'v', (.38, .42, .028))): pass
     return m.m
 def boiler():

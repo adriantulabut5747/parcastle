@@ -108,7 +108,7 @@ void main(){
   c = mix(c, al * 2.1, min(vGlow * 1.2, 1.)); float gl = clamp(vGlow * 1.1 + g * .55, 0., 1.);
 #ifdef SKIN
   if (vFx.y > 0.) { float e = smoothstep(.12, 0., grain - vFx.y * 1.08); c = mix(c, vFx.z > .5 ? vec3(.0) : vec3(1.6, .7, .22), e * .85); gl = max(gl, e * .5 * (1. - vFx.z)); }
-  c = mix(c, c * 1.5 + vec3(.34, .25, .15), vFx.x * .8);
+  c = mix(c, c * 1.45 + vec3(.115, .078, .042), vFx.x * .85);
 #endif
   o = vec4(toneMap(fogged(c, vW)), gl);
 }`;
@@ -193,12 +193,12 @@ export const puffFS = `${HEAD} ${LIGHT} uniform sampler2D tP; in vec2 vUV; in ve
 export const ribVS = `${HEAD} in vec3 position; in vec4 aC; in vec2 aUV; out vec4 vC; out vec2 vUV; out vec3 vW; void main(){ vC = aC; vUV = aUV; vW = position; gl_Position = uProj * uView * vec4(position, 1); }`;
 export const ribFS = `${HEAD} ${LIGHT} in vec4 vC; in vec2 vUV; in vec3 vW; out vec4 o; void main(){ float e = 1. - abs(vUV.x * 2. - 1.); float k = smoothstep(0., .55, e); float a = vC.a * k; vec3 c = lin(vC.rgb) * mix(1.2, 3.4, smoothstep(.55, 1., e) * vUV.y); c = toneMap(c); o = vec4(c * a, a * (1. - vUV.y)); }`;
 // marks on the ground
-export const markVS = `${HEAD} in vec2 position; in vec4 iA, iB, iC; out vec2 vUV; out vec4 vC; flat out vec4 vK; out vec3 vW; void main(){ float c = cos(iC.x), s = sin(iC.x); vec2 p = position * iA.w; p = vec2(p.x * c - p.y * s * iC.w, p.x * s + p.y * c * iC.w); vW = iA.xyz + vec3(p.x, .03, p.y); vUV = position; vC = iB; vK = iC; gl_Position = uProj * uView * vec4(vW, 1); gl_Position.z -= .0016 * gl_Position.w; }`;
+export const markVS = `${HEAD} in vec2 position; in vec4 iA, iB, iC, iD; out vec2 vUV; out vec4 vC; flat out vec4 vK; out vec3 vW; void main(){ float c = cos(iC.x), s = sin(iC.x); vec2 p = position * iA.w; p = vec2(p.x * c - p.y * s * iC.w, p.x * s + p.y * c * iC.w); vW = iA.xyz + vec3(p.x, .03 + dot(p, iD.xy), p.y); vUV = position; vC = iB; vK = iC; gl_Position = uProj * uView * vec4(vW, 1); gl_Position.z -= .0016 * gl_Position.w; }`;
 export const markFS = `${HEAD} ${LIGHT} in vec2 vUV; in vec4 vC; flat in vec4 vK; in vec3 vW; out vec4 o; void main(){ float d = length(vUV), a = 0.; float k = vK.y; float an = atan(vUV.y, vUV.x);
   if (k < .5) a = smoothstep(1., 0., d) * smoothstep(1., .2, d); // soft shade
   else if (k < 1.5) { float n = vn(vUV * 5. + vK.z) * .5 + vn(vUV * 13.) * .3; a = smoothstep(.95, .2, d + n * .5 - .1); } // scorch, ink, wet
-  else if (k < 2.5) { a = smoothstep(1., .97, d) * smoothstep(.84, .9, d) + smoothstep(.74, .72, d) * smoothstep(.69, .71, d) * step(.2, sin(an * 24. + uTime * 2.)); a += smoothstep(1., 0., d) * .16; } // warning ring
+  else if (k < 2.5) { float w = fwidth(d) * 1.5; a = smoothstep(1., 1. - w, d) * smoothstep(.9 - w, .9, d) + smoothstep(.85 + w, .85, d) * smoothstep(.79 - w, .79, d) * smoothstep(.1, .3, sin(an * 18. + uTime * 2.5)) * .8; float f = sqrt(vK.z); a = max(a, step(d, .9) * (.10 + .30 * smoothstep(f * .9 + .01, f * .9 - .02, d) + .35 * smoothstep(.06, 0., abs(d - f * .9)))); } // warning ring, filling up until the blow lands
   else if (k < 3.5) { a = smoothstep(1., .9, d) * smoothstep(.62, .86, d); a *= .75 + .25 * sin(an * 3. + uTime * 4.); } // under a chosen one
   else if (k < 4.5) { float f = fract(d * 1. - vK.z); a = smoothstep(vK.z, vK.z - .05, d) * smoothstep(vK.z - .28, vK.z - .04, d) * (1. - vK.z); } // shock
   else { vec2 q = abs(vUV); a = smoothstep(1., .92, max(q.x, q.y)) * (smoothstep(.8, .95, max(q.x, q.y)) + .14 + .3 * step(.5, fract((vUV.x * 3. - abs(vUV.y) * 1.2) - uTime * 1.6))); } // lane
-  a *= vC.a; if (a < .003) discard; vec3 c = lin(vC.rgb) * mix(uSunCol * shadowAt(vW, vec3(0, 1, 0)) * .6 + mix(uHorizon, uSky, .6) * .8 + lampAt(vW, vec3(0, 1, 0)), vec3(2.2), step(1.5, k)); o = vec4(toneMap(c) * a, a); }`;
+  a *= vC.a; if (a < .003) discard; vec3 c = lin(vC.rgb) * mix(uSunCol * shadowAt(vW, vec3(0, 1, 0)) * .6 + mix(uHorizon, uSky, .6) * .8 + lampAt(vW, vec3(0, 1, 0)), vec3(1.35), step(1.5, k)); o = vec4(toneMap(c) * a, a); }`;
