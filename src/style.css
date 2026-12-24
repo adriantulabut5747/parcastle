@@ -58,7 +58,7 @@ h1, h2, h3, .ti { font-family: Tourney, Sora, sans-serif; font-style: italic; fo
 /* whole-pixel frames, so no hair line shows between the nine pieces */
 .panel { border-image-width: round(calc(var(--u) * 7), 1px); } .card { border-image-width: round(calc(var(--u) * 4.4), 1px); } .paper { border-image-width: round(calc(var(--u) * 6.6), 1px); } .btn { border-image-width: round(calc(var(--u) * 4.2), 1px); }
 /* a ring of towers takes the floor: what is under it steps back */
-.bl, .pinw, .br { transition: opacity .15s; } .menu .bl, .menu .pinw { opacity: 0; } .menu .bl button, .menu .pinw button { pointer-events: none; }
+.bl, .pinw, .br { transition: opacity .15s; } .menu .banner { opacity: 0 !important; } .menu .bl, .menu .pinw { opacity: 0; } .menu .bl button, .menu .pinw button { pointer-events: none; }
 .low .boss { left: 59.5%; width: calc(var(--vw) * 46); } .low .boss .ti { font-size: calc(var(--u) * 5.6); }
 h2, .ti { white-space: nowrap; }
 .medal { display: inline-grid; place-items: center; width: calc(var(--u) * 11); height: calc(var(--u) * 11); flex: none; border-radius: 50%; background: url(../assets/ui/disc.webp) center / 100%; position: relative; } .medal::after { content: ''; position: absolute; inset: -9%; background: url(../assets/ui/ringd.webp) center / 100%; }

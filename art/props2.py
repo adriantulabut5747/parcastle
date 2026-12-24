@@ -39,6 +39,31 @@ def taro(seed=2):
         def f(u, v, e=e, c=c, s_=s_, R_=R_): t = v; w = np.sin(np.clip(t, 0, 1) ** .7 * PI) ** .8 * R_ * .9; x = (u - .5) * 2 * w; q = e[None, None] + c[None, None] * ((t - .3) * R_ * 2.2)[..., None] + s_[None, None] * x[..., None]; q[..., 1] += -.35 * R_ * t ** 2 * 2 - np.abs(u - .5) * .10 + .02; return q
         m.put(sheet(f, 5, 6, .004), 'leaf', '#2f6a2a', col2='#a9cc5a', pat=lambda V, e=e, s_=s_: np.clip(1 - np.abs((V - e) @ s_) * 16, 0, 1) * .7 + .15, wind=lambda V: np.clip(V[:, 1] * 1.4, 0, .8), wear=0, dens=2.5)
     return m
+def heli(seed=0, cols=('#d8432a', '#eeb23c')):
+    """heliconia: tall paddle leaves and hanging claws of red and gold"""
+    r = RR(seed + 965); m = Prop(f'heli{seed}'); up = lambda V: np.clip(V[:, 1] * 1.1, 0, .9)
+    for i in range(7):
+        a = i * 2.4 + r.random() * .4; c = A(np.sin(a), 0, np.cos(a)); s_ = np.cross([0, 1, 0], c); H = r.uniform(.42, .72); e = c * r.uniform(.10, .2) + A(0, H * .5, 0); L = r.uniform(.42, .6); m.put(tube([(0, -.02, 0), e * A(.6, .6, .6), e], [.014, .011, .008], 4, 4), 'leaf', '#5a8a34', wind=up, wear=0)
+        def f(u, v, e=e, c=c, s_=s_, L=L): w = np.sin(np.clip(v * .96 + .02, 0, 1) * PI) ** .7 * .085; x = (u - .5) * 2 * w; q = e[None, None] + c[None, None] * (v * L * .62)[..., None] + s_[None, None] * x[..., None]; q[..., 1] += L * .75 * np.sin(v * 2.1) * (1 - .35 * v) - np.abs(u - .5) * .07; return q
+        m.put(sheet(f, 5, 7, .004), 'leaf', '#2c6428', col2='#9fc850', pat=lambda V, e=e, s_=s_: np.clip(1 - np.abs((V - e) @ s_) * 40, 0, 1) * .8 + .12, wind=up, wear=0, dens=2.5)
+    for i in range(3 if fine() else 2):
+        a = i * 2.1 + .5; c = A(np.sin(a), 0, np.cos(a)); H = r.uniform(.5, .68); P = lambda t: c * (.05 + .16 * t ** 1.6) + A(0, H * t - .12 * t ** 3, 0); m.put(tube([P(t) for t in (0, .35, .7, 1.)], [.013, .011, .010, .005], 5, 6), 'leaf', '#c8502c', wind=up, wear=0); s_ = np.cross([0, 1, 0], c)
+        for k in range(6): t = .48 + k * .10; q = P(min(t, 1.)); d = (s_ * (1 if k % 2 else -1) * .8 + c * .35 + A(0, .35, 0)); d = d / np.linalg.norm(d); l = .13 * (1.15 - .5 * (k / 6)); m.put(tube([q, q + d * l * .5 + A(0, -.006, 0), q + d * l + A(0, .03, 0)], [.022, .019, .002], 5, 5, flat=.6), 'leaf', cols[0], col2=cols[1], pat=lambda V, q=q, l=l: np.clip(np.linalg.norm(V - q, axis=1) / l * 1.5 - .65, 0, 1), wind=up, wear=0)
+    return m
+def mlog(seed=0):
+    """a giant that came down long ago: moss along its back, ferns in the break, shelves of fungus"""
+    r = RR(seed + 966); m = Prop(f'mlog{seed}'); L = 1.5; m.put(tube([(-L * .5, .15, .03), (-L * .2, .17, -.02), (L * .18, .16, .02), (L * .5, .13, -.02)], [.17, .165, .15, .13], 14, 14, caps=(0, 0)).noise(.018, 5, 3, seed), 'bark', '#6a563e', uvrot=True, col2='#64862e', pat=lambda V: np.clip((V[:, 1] - .19) * 9 + noise3(V, 5, 3) * 1.1, 0, 1), dens=1.2, crease=60)
+    for q, x, R_ in ((-1, -L * .5, .155), (1, L * .5, .12)): m.put(lathe([(R_ * .55, -.10), (R_ * .62, -.02), (R_ * 1.02, .0)], 14).rot('z', -q * PI / 2).move(x, .15 if q < 0 else .13, .03 * -q), 'wood', '#8a6a44', col2='#3a2a1a', pat=lambda V, x=x, q=q: np.clip((x - V[:, 0]) * q * 12, 0, 1))
+    m.put(tube([(-.1, .28, 0), (-.16, .46, .06), (-.14, .60, .14)], [.05, .035, .012], 7, 5).noise(.008, 8), 'bark', '#6a563e', uvrot=True)
+    for i in range(7): x = r.uniform(-.6, .55); g = r.uniform(.05, .095); m.put(lathe([(.002, -.016), (g * .8, -.008), (g, .004), (g * .7, .018), (.002, .024)], 10, (1, .72)).move(x, .13 + r.uniform(-.02, .09), .165), 'plain', '#d9873a', col2='#f3dcae', pat=lambda V, x=x, g=g: np.clip((np.hypot(V[:, 0] - x, (V[:, 2] - .165) / .72) / g - .72) * 5, 0, 1), wear=0)
+    for i in range(5): m.put(ball((.10, .05, .09), 4, (r.uniform(-.65, .6), .30, r.uniform(-.06, .06))).noise(.02, 9), 'moss', '#7c9a3a', wear=0)
+    return m
+def roots(seed=0):
+    """roots of the big trees, up out of the ground and down again"""
+    r = RR(seed + 967); m = Prop(f'roots{seed}')
+    for i in range(5):
+        a = r.uniform(-.5, .5) + i * .22; x, z = r.uniform(-.5, .1), r.uniform(-.45, .45); L = r.uniform(.6, 1.1); c, s_ = A(np.cos(a), 0, np.sin(a)), A(-np.sin(a), 0, np.cos(a)); P = [A(x, 0, z) + c * L * t + s_ * .10 * np.sin(t * 7 + i) + A(0, .085 * np.sin(t * PI * (1 + i % 2)) ** 2 - .035 * (t < .02 or t > .98), 0) for t in np.linspace(0, 1, 8)]; w = r.uniform(.035, .06); m.put(tube(P, [w * .8, w * 1.1, w, w * 1.05, w * .9, w * .7, w * .5, w * .2], 7, 14).noise(.006, 9, 2, i), 'bark', '#6e5a42', uvrot=True, col2='#6f8a3a', pat=lambda V: np.clip((V[:, 1] - .05) * 12 + noise3(V, 5, 4) * .7, 0, 1), dens=1.1, crease=60)
+    return m
 def lilies(seed=0):
     r = RR(seed + 970); m = Prop(f'lilies{seed}')
     for i in range(7):
@@ -288,7 +313,7 @@ def snag(seed=0):
 def kcrys(): m = crys(1); m.name = 'crys1'; return m
 def stairs():
     m = Prop('stairs'); [m.put(box(2.4, .16, .4, .02, 1, (0, -i * .16, i * .34)), 'rock', '#8a929c', dens=1.3, wear=1.) for i in range(8)]; [m.put(box(.26, .4, 3.0, .03, 1).rot('x', .44).move(q * 1.3, -.42, 1.2), 'masonry', KS, dens=1.2, wear=1.) for q in (-1, 1)]; return m
-P1.PROPS.update({**{f'jungle{i}': (lambda i=i: jungle(i, 5. + .7 * i)) for i in range(3)}, 'palm0': lambda: palm(0), 'palm1': lambda: palm(1, 2.5), 'fern0': lambda: fern(0), 'fern1': lambda: fern(1, .62), 'bush2': lambda: taro(2), 'bush3': lambda: P1.bush(3, ('#2f5420', '#8fb544'), '#e8a83a'), 'lilies0': lambda: lilies(0), 'reed0': lambda: reed(0), 'idol': idol, 'ruin0': lambda: ruin(0), 'ruin1': lambda: ruin(1), 'hut': hut, 'canoe': canoe, 'jetty': jetty, 'dam': dam, 'jgate': lambda: P1.gate('jgate', '#787560', '#3a4a2a', '#24402c', '#d8a93e'),
+P1.PROPS.update({**{f'jungle{i}': (lambda i=i: jungle(i, 5. + .7 * i)) for i in range(3)}, 'palm0': lambda: palm(0), 'palm1': lambda: palm(1, 2.5), 'fern0': lambda: fern(0), 'fern1': lambda: fern(1, .62), 'bush2': lambda: taro(2), 'bush3': lambda: P1.bush(3, ('#2f5420', '#8fb544'), '#e8a83a'), 'lilies0': lambda: lilies(0), 'heli0': lambda: heli(0), 'heli1': lambda: heli(1, ('#e8a02c', '#f6e08a')), 'mlog0': lambda: mlog(0), 'roots0': lambda: roots(0), 'reed0': lambda: reed(0), 'idol': idol, 'ruin0': lambda: ruin(0), 'ruin1': lambda: ruin(1), 'hut': hut, 'canoe': canoe, 'jetty': jetty, 'dam': dam, 'jgate': lambda: P1.gate('jgate', '#787560', '#3a4a2a', '#24402c', '#d8a93e'),
     **{f'stal{i}': (lambda i=i: stal(i)) for i in range(3)}, 'scaff': scaff, 'tools': tools, 'hoist': hoist, 'bigcrys': bigcrys, 'vein0': lambda: vein(0), 'vein1': lambda: vein(1), 'crys0': lambda: crys(0), 'crys1': lambda: crys(1), 'timber': frame_, 'rail': rail, 'mcart': mcart, 'ore0': lambda: ore(0), 'headframe': headframe, 'shack': shack, 'gshroom0': lambda: gshroom(0), 'tunnel': tunnel, 'mgate': lambda: P1.gate('mgate', '#625a54', '#33291f', '#3a1a12', '#e0a03a'),
     'town0': lambda: town('town0', seed=1), 'town1': lambda: town('town1', 1.5, 1.4, 3, '#24443c', '#c9ae88', '#6b2a1a', '#8a2a1c', 2), 'town2': lambda: town('town2', 2.2, 1.3, 2, '#4a2a22', '#d3bf9c', '#4a2418', '#2f5a4a', 3), 'lstring': lstring, 'rowlamp': rowlamp, 'slantern': slantern, 'willow0': lambda: willow(0), 'maple0': lambda: maple(0), 'maple1': lambda: maple(1), 'launcher': launcher, 'bigdrum': bigdrum, 'banner0': lambda: nobori(0), 'banner1': lambda: nobori(1), 'redbridge': redbridge, 'boat': boat, 'rgate': lambda: P1.gate('rgate', '#6d6a70', '#24302e', '#8a1f16', '#e8b04a'),
     'ktower0': lambda: ktower(0), 'ktower1': lambda: ktower(1), 'kwall': kwall, 'palace': palace, 'kgate': kgate, 'brazier': brazier, 'statue': statue, 'banner2': kbanner, 'pier': pier, 'parapet': parapet, 'rod': rod, 'snag0': lambda: snag(0), 'snag1': lambda: snag(1), 'stairs': stairs})
