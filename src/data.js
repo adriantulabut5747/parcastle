@@ -125,3 +125,23 @@ export const MAPS = {
       W(['swift', 22, .4, 'b'], ['blot', 6, 1.8, 'a', 3]), W(['brute', 4, 4, 'b'], ['sapper', 5, 2, 'a', 4], ['monkey', 8, 1.2, 'b', 8]), W(['toad', 6, 2.4, 'a'], ['drummer', 3, 3, 'a', 2], ['kennel', 6, 1.6, 'b', 6]), W(['runner', 40, .28, 'b'], ['brute', 4, 4, 'a', 5], ['lantern', 5, 2, 'a', 6]), W(['boiler', 1, 1, 'a'], ['shield', 6, 3, 'b', 12], ['moth', 10, 2.4, 'b', 24], ['brute', 3, 9, 'b', 40], ['sword', 20, 1, 'b', 60]) ] },
 };
 export const DIFF = { normal: { hp: 1, gold: 1.4, lives: 20 }, hard: { hp: 1.12, gold: 1.25, lives: 5 }, endless: { hp: 1, gold: 1.4, lives: 20 } };
+
+// ---------------------------------------------------------------- medals: [sign, name, how, (battle result r, sim s, save S) => earned]
+export const MEDALS = {
+  first: ['flag', 'First Light', 'Win a battle.', (r) => r.won],
+  whole: ['shield', 'Not One Through', 'Win without losing a life.', (r) => r.won && r.lives >= 20],
+  five: ['gate', 'Five Gates', 'Hold all five places.', (r, s, S) => PLACES.every((p) => S.maps[p]?.normal)],
+  hard: ['skull2', 'The Harder Way', 'Win a hard challenge.', (r) => r.won && r.mode === 'hard'],
+  crown: ['crown', 'Nothing Left to Prove', 'Win all five hard challenges.', (r, s, S) => PLACES.every((p) => S.maps[p]?.hard)],
+  deep: ['endless', 'Twenty Deep', 'Reach wave twenty in an endless battle.', (r) => r.mode === 'endless' && r.wave >= 20],
+  mask: ['strong', 'A Thousand Masks', 'Beat a thousand enemies in all.', (r, s, S) => S.kills >= 1000],
+  early: ['horn', 'No Time to Waste', 'Call eight waves early in one battle and win it.', (r, s) => r.won && s.stats.early >= 8],
+  thief: ['coin', 'Give That Back', 'Catch a monkey with your gold in its hands.', (r, s) => s.stats.mug > 0],
+  old: ['book', 'A Story to Tell', 'Bring a hero to level ten.', (r, s) => s.H.some((h) => h.lv >= 10)],
+  all: ['hammer', 'One of Each', 'Have all six kinds of tower standing at once.', (r, s) => s.stats.most >= 6],
+  few: ['tent', 'Light Packer', 'Win with five towers or fewer.', (r, s) => r.won && s.stats.built <= 5],
+  clean: ['hand', 'We Can Manage', 'Win without villagers or arrows.', (r, s) => r.won && !s.stats.calls],
+  faces: ['helmet', 'Every Face', 'Take each of the eleven heroes into battle.', (r, s, S) => HERO_ORDER.every((k) => S.met?.[k])],
+  world: ['bell', 'Touch Everything', 'Use the bell, the dam, the cart, the rockets and the rod.', (r, s, S) => PLACES.every((p) => S.taps?.[p])],
+  two: ['two', 'The Two of Us', 'Win with a friend.', (r) => r.won && r.net],
+};
