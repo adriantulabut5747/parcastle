@@ -62,12 +62,24 @@ def ruin(seed=0):
         for i in range(5): m.put(box(.5, .3, .4, .03, 1).rot('y', r.normal() * .1).move(-.9 + i * .46, .12 + .3 * (i % 2 == 0) * (i < 4), 0), 'rock', mix(st, '#6a6658', r.random()), col2='#5d7a34', pat=ms, dens=1.4, wear=1.)
         for i in range(3): m.put(box(.48, .28, .38, .03, 1).rot('y', r.normal() * .2).move(-.7 + i * .48, .44, 0), 'rock', st, col2='#5d7a34', pat=ms, dens=1.4, wear=1.)
     leaves(m, [((-.7, .3, .1), (.3, .14, .22)), ((.5, .2, .2), (.3, .12, .2))], 120, .06, '#3f6a28', '#98bc48', seed, .3); return m
+def thatch(m, W, D, y, H, over=.34, n=5, col=('#b8924c', '#8a6a34'), seed=0):
+    """a deep roof laid in courses: every one ends in cut straw, a tied roll along the top"""
+    r = RR(seed + 88); hw = W / 2 + over * .8; run = D / 2 + over; drop = H + over * H / (D / 2) * .8
+    for q in (-1, 1):
+        for i in range(n):
+            a, b = i / n, min(1.06, (i + 1.35) / n); ph = r.random() * 6
+            def f(u, v, a=a, b=b, ph=ph, i=i): t = a + (b - a) * v; w = hw * (.985 + .03 * i / n); e = v ** 3; jag = (np.sin(u * 61 + ph) * .5 + np.sin(u * 133 + ph * 2) * .5) * .018 * e; return np.stack([(u - .5) * 2 * w, y + H - drop * t ** 1.08 + .045 * (n - i) / n * 0 + .055 * e - .03 * np.abs(u * 2 - 1) ** 4 + jag, q * (run * (t + .012 * np.sin(u * 40 + ph) * e))], -1)
+            M = sheet(f, 40, 7, .075); m.put(M if q > 0 else M.flip(), 'thatch', mix(col[0], col[1], (i / n) * .55 + r.random() * .15), dens=1.5, wear=.9, crease=50, grad=(.72, 1.12), vary=.16)
+    m.put(tube([(-hw - .05, y + H + .03, 0), (0, y + H + .055, 0), (hw + .05, y + H + .03, 0)], .095, 10, 14), 'thatch', '#7a5c2c', dens=2.2, wear=.8); [m.put(ring(.105, .016, 12, 5).rot('z', PI / 2).move(x, y + H + .045, 0), 'rope', '#d8c08a') for x in np.linspace(-hw * .85, hw * .85, 5)]
+    for q in (-1, 1):
+        for x in (-hw * .55, hw * .15, hw * .7): m.put(tube([(x, y + H + .1, 0), (x + .02, y + H - drop * .34 + .13, q * run * .34), (x + .03, y + H - drop * .56 + .12, q * run * .56)], .02, 6, 6), 'wood', '#5f4a30')
+    [beam(m, (q2 * hw * .93, y + H - .05, 0), (q2 * hw * .93, y + H - drop + .1, q * run * .93), .06, .06, '#5f4a30') for q in (-1, 1) for q2 in (-1, 1)]
 def hut(name='hut', seed=0):
     """a fisher's house on stilts under deep thatch"""
     m = Prop(name); [m.put(tube([(x * .72, -.5, z * .55), (x * .66, .62, z * .5)], [.06, .05], 7, 2), 'wood', '#5f4a30', dens=1.6) for x in (-1, 0, 1) for z in (-1, 1)]; m.put(box(1.75, .07, 1.5, .012, 1, (0, .6, .08)), 'planks', '#86683f', dens=1.6, wear=1.); m.put(box(1.3, .66, .95, .012, 1, (0, .96, -.08), 3), 'planks', '#9a7a4a', uvrot=True, dens=1.4, vary=.14, wear=.8)
-    [beam(m, (x * .65, .63, z * .48 - .08), (x * .65, 1.3, z * .48 - .08), .08, .08, '#5f4a30') for x in (-1, 1) for z in (-1, 1)]; gable(m, 1.4, 1.05, 1.24, .72, .34, .13, '#b08a48', 'thatch', .08); window(m, .3, 1.0, .40, .26, .26, 'z', 1., 1, None); m.put(box(.34, .52, .03, .01, 1, (-.28, .89, .40)), 'cloth', '#2f5a4a', dens=2.4)
+    [beam(m, (x * .65, .63, z * .48 - .08), (x * .65, 1.3, z * .48 - .08), .08, .08, '#5f4a30') for x in (-1, 1) for z in (-1, 1)]; gable(m, 1.38, 1.0, 1.26, .66, .05, .03, '#6f5636', 'planks', .02); thatch(m, 1.4, 1.05, 1.34, .72, .3); window(m, .3, 1.0, .40, .26, .26, 'z', 1., 1, None); m.put(box(.34, .52, .03, .01, 1, (-.28, .89, .40)), 'cloth', '#2f5a4a', dens=2.4)
     for i in range(6): m.put(box(.26, .03, .06, .006, 1, (-.28, .52 - i * .13, .86 + i * .05)), 'wood', '#6f5636')
-    [m.put(tube([(q * .12 - .28, .6, .84), (q * .12 - .28, -.2, 1.14)], .018, 5, 2), 'wood', '#6f5636') for q in (-1, 1)]; beam(m, (-.85, .9, .82), (.85, .9, .82), .035, .035, '#6f5636'); [beam(m, (x, .62, .82), (x, .92, .82), .035, .035, '#6f5636') for x in (-.85, .1, .85)]; lantern(m, .62, 1.25, .62, 1.1); m.put(sheet(lambda u, v: np.stack([.9 + 0 * u, .85 - v * .5 - .1 * np.sin(u * PI), -.4 + u * .9], -1), 7, 5, .008), 'net' if False else 'rope', '#c9b98a', dens=1.4, wind=.1); return m
+    [m.put(tube([(q * .12 - .28, .6, .84), (q * .12 - .28, -.2, 1.14)], .018, 5, 2), 'wood', '#6f5636') for q in (-1, 1)]; beam(m, (-.85, .9, .82), (.85, .9, .82), .035, .035, '#6f5636'); [beam(m, (x, .62, .82), (x, .92, .82), .035, .035, '#6f5636') for x in (-.85, .1, .85)]; lantern(m, .66, 1.06, .9, 1.1); m.put(sheet(lambda u, v: np.stack([.9 + 0 * u, .85 - v * .5 - .1 * np.sin(u * PI), -.4 + u * .9], -1), 7, 5, .008), 'net' if False else 'rope', '#c9b98a', dens=1.4, wind=.1); return m
 def canoe():
     m = Prop('canoe'); m.put(sheet(lambda u, v: np.stack([(u - .5) * 1.9, .02 + .16 * np.abs(v * 2 - 1) ** 1.6 + .16 * np.abs(u * 2 - 1) ** 3, (v - .5) * .46 * np.sqrt(np.maximum(0, 1 - np.abs(u * 2 - 1) ** 2.4)) + 0], -1), 18, 9, .03), 'wood', '#7a5232', col2='#c9b070', pat=lambda V: (np.abs(np.abs(V[:, 0]) - .62) < .05) * .8, dens=1.4, wear=1.); [m.put(box(.06, .02, .36, .005, 1, (x, .15, 0)), 'planks', '#9a7448') for x in (-.35, .3)]; m.put(tube([(-.6, .2, .1), (.55, .22, -.12)], .014, 5, 2), 'wood', '#a88a58'); m.put(ball((.10, .012, .05), 4, (.62, .22, -.13)), 'wood', '#a88a58'); return m
 def jetty(): 
@@ -85,9 +97,9 @@ def stal(seed=0):
 def V_(M): return M.V[:, 1]
 def crys(seed=0):
     """grown stone that holds light: amber for the gold seams, sea green in the wet places"""
-    col, lo = (('#ffb648', '#7a3f0e'), ('#6fe6cf', '#0f4a48'))[seed % 2]; r = RR(seed + 1010); m = Prop(f'crys{seed}'); m.put(boxuv(chip(ball((.42, .16, .36), 7, (0, .02, 0)), RR(3), (.8, .3, .7), 9, .7, .95)), 'rock', '#4f4a46', wear=1.2)
+    col, lo = (('#ff9d2e', '#5a2408'), ('#58d8c4', '#0b3c3c'))[seed % 2]; r = RR(seed + 1010); m = Prop(f'crys{seed}'); m.put(boxuv(chip(ball((.42, .16, .36), 7, (0, .02, 0)), RR(3), (.8, .3, .7), 9, .7, .95)), 'rock', '#4f4a46', wear=1.2)
     for i in range(9):
-        a = i * 2.4; t = r.uniform(.05, .5) if i else 0; h = r.uniform(.35, .7) * (1.5 if i == 0 else 1); w = h * r.uniform(.12, .16); c = lathe([(w * .7, -.05), (w, h * .2), (w * .92, h * .74), (.002, h)], 6, sm=False).rot('y', r.random() * 6).rot('x', t * 1.1).rot('y', a).move(np.sin(a) * t * .5, .04, np.cos(a) * t * .5); m.put(c, 'glaze', lo, col2=col, pat=lambda V, h=h: np.clip(V[:, 1] / h * 1.3 - .05, 0, 1), glow=.32 + .3 * (i % 3 == 0), wear=0, crease=20, vary=.1)
+        a = i * 2.4; t = r.uniform(.05, .5) if i else 0; h = r.uniform(.35, .7) * (1.5 if i == 0 else 1); w = h * r.uniform(.12, .16); c = lathe([(w * .7, -.05), (w, h * .2), (w * .92, h * .74), (.002, h)], 6, sm=False).rot('y', r.random() * 6).rot('x', t * 1.1).rot('y', a).move(np.sin(a) * t * .5, .04, np.cos(a) * t * .5); m.put(c, 'glaze', lo, col2=col, pat=lambda V, h=h: np.clip(V[:, 1] / h * 1.3 - .05, 0, 1), glow=.13 + .13 * (i % 3 == 0), wear=0, crease=20, vary=.14)
     m.mark('lamp', (0, .4, 0)); return m
 def frame_(name='prop'):
     m = Prop('timber'); r = RR(5); [m.put(box(.22, 2.2, .22, .025, 1).rot('x', -q * .05).move(0, 1.02, q * 1.35), 'wood', '#6b4c2e', dens=1.2, wear=1.) for q in (-1, 1)]; m.put(box(.26, .26, 3.3, .03, 1, (0, 2.2, 0)), 'wood', '#765434', dens=1.2, wear=1.); [beam(m, (0, 1.5, q * 1.3), (0, 2.12, q * .75), .12, .12, '#6b4c2e') for q in (-1, 1)]; [m.put(box(.27, .06, .27, .01, 1, (0, y, q * 1.36)), 'iron', '#4b4744', dens=1.6) for q in (-1, 1) for y in (.3, 1.7)]; lantern(m, .16, 2.05, .0, 1.5); m.put(box(.44, .3, .44, .04, 1, (0, 0, 1.38)), 'rock', '#6a645c'); m.put(box(.44, .3, .44, .04, 1, (0, 0, -1.38)), 'rock', '#6a645c'); return m
@@ -111,8 +123,49 @@ def shack():
     m = Prop('shack'); m.put(box(1.7, 1.0, 1.2, .02, 1, (0, .5, 0), 3), 'planks', '#7d5f3e', dens=1.2, uvrot=True, wear=1., vary=.16); [beam(m, (x * .85, 0, z * .6), (x * .85, 1.06, z * .6), .11, .11) for x in (-1, 1) for z in (-1, 1)]; m.put(sheet(lambda u, v: np.stack([(u - .5) * 2.1, 1.38 - v * .42 + .01 * np.sin(u * 60), -.82 + v * 1.68], -1), 40, 5, .03), 'iron', '#7a5a48', dens=1., wear=1.2, col2='#a4552a', pat=lambda V: np.clip(noise3(V, 2) + .2, 0, 1)); window(m, .42, .6, .61, .3, .3, 'z', 1., 1, None); m.put(box(.4, .7, .04, .01, 1, (-.36, .37, .61)), 'planks', '#4f3822', dens=2.4, uvrot=True); m.put(tube([(.6, 1.2, -.3), (.6, 1.95, -.3)], .07, 9, 2), 'iron', '#4b4744'); m.mark('smoke', (.6, 2.0, -.3)); lantern(m, -.02, .98, .72, 1.2); m.put(box(.7, .22, .04, .01, 1, (-.3, 1.0, .64)), 'planks', '#c9a24a', dens=2.6, col2='#17120c', pat=lambda V: ((V[:, 0] + V[:, 1]) * 9 % 1 > .5) * .8); return m
 def gshroom(seed=0):
     r = RR(seed + 1030); m = Prop(f'gshroom{seed}')
-    for i in range(7): a = i * 2.4; R_ = .06 + .05 * i * .8; h = r.uniform(.12, .42); x, z = np.sin(a) * R_, np.cos(a) * R_; w = h * .42 + .03; m.put(tube([(x, 0, z), (x * 1.1, h, z * 1.1)], [.022, .014], 6, 3), 'paper', '#c9c2a8', wear=0, wind=.0); m.put(lathe([(w, -.02), (w * .9, .03), (w * .5, .075), (.001, .09)], 12).move(x * 1.1, h, z * 1.1), 'glaze', '#2a8a86', col2='#a8f4e0', pat=lambda V: np.clip(noise3(V, 22) * 2, 0, 1), glow=.5, wear=0, vary=.1); m.put(lathe([(.001, .0), (w, -.02)], 12).move(x * 1.1, h, z * 1.1).flip(), 'paper', '#8ff0dc', glow=.7, wear=0)
+    for i in range(7): a = i * 2.4; R_ = .06 + .05 * i * .8; h = r.uniform(.12, .42); x, z = np.sin(a) * R_, np.cos(a) * R_; w = h * .42 + .03; m.put(tube([(x, 0, z), (x * 1.1, h, z * 1.1)], [.022, .014], 6, 3), 'paper', '#c9c2a8', wear=0, wind=.0); m.put(lathe([(w, -.02), (w * .9, .03), (w * .5, .075), (.001, .09)], 12).move(x * 1.1, h, z * 1.1), 'glaze', '#176a6c', col2='#7fe6d0', pat=lambda V: np.clip(noise3(V, 22) * 2, 0, 1), glow=.10, wear=0, vary=.2); m.put(lathe([(.001, .0), (w, -.02)], 12).move(x * 1.1, h, z * 1.1).flip(), 'paper', '#8ff0dc', glow=.4, wear=0)
     m.mark('lamp', (0, .3, 0)); return m
+def scaff():
+    """a working platform with a ladder, left where the seam was good"""
+    m = Prop('scaff'); r = RR(61); W = '#6b4c2e'
+    for x in (-.8, .8):
+        for z in (-.45, .45): beam(m, (x, -.05, z), (x * .94, 2.05, z * .94), .11, .11, W)
+    for z in (-.44, .44): beam(m, (-.8, .12, z), (.78, 1.36, z), .06, .06, '#765434'); beam(m, (.8, .12, z), (-.78, 1.36, z), .06, .06, '#765434')
+    for i in range(7): m.put(box(.26, .05, 1.16, .012, 1).rot('y', r.normal() * .03).move(-.84 + i * .28, 1.42 + r.random() * .012, 0), 'planks', mix('#86623c', '#6f5030', r.random()), dens=1.8, wear=1.)
+    for x in (-.5, -.22): beam(m, (x, -.02, .98), (x, 1.66, .58), .05, .05, '#7d5f3e')
+    for i in range(6): t = (i + .7) / 6.4; m.put(tube([(-.52, 1.68 * t - .02, .98 - .4 * t), (-.2, 1.68 * t - .02, .98 - .4 * t)], .018, 6, 2), 'wood', '#8a6a42')
+    m.put(tube([(-.8, 1.95, .43), (0, 1.86, .44), (.8, 1.95, .43)], .014, 5, 8), 'rope', '#b99d68'); lantern(m, .72, 1.98, .56, 1.5); m.put(boxuv(chip(ball((.24, .15, .2), 5), RR(4), (.4, .28, .36), 8, .6, .95)).move(.35, 1.56, -.1), 'rock', '#5f554c', crease=20, wear=1.2, col2='#f0b83a', pat=lambda V: np.clip(noise3(V, 11, 3) * 3 - 1.0, 0, 1)); m.put(lathe([(.001, 0), (.1, 0), (.13, .2), (.12, .2), (.1, .03)], 12).move(-.5, 1.45, -.2), 'iron', '#7a6a58', wear=1.2); return m
+def pick(m, a, p, k=1.):
+    R = lambda M: M.rot('x', a[0]).rot('y', a[1]).move(*p); m.put(R(tube([(0, 0, 0), (0, .74 * k, 0)], .019, 6, 2)), 'wood', '#8a6a42', dens=2); m.put(R(tube([(-.23 * k, .60 * k, 0), (-.1 * k, .70 * k, 0), (.0, .73 * k, 0), (.1 * k, .70 * k, 0), (.23 * k, .60 * k, 0)], [.006, .022, .032, .022, .006], 6, 14)), 'iron', '#9a938a', wear=1.6)
+def tools():
+    """a barrel of picks and a shovel nobody put away"""
+    m = Prop('tools'); m.put(lathe([(.001, 0), (.15, 0), (.18, .14), (.188, .22), (.18, .3), (.15, .44), (.135, .44), (.135, .3), (.001, .3)], 14, sm=False), 'planks', '#6f5030', dens=2.4, uvrot=True, wear=.8, crease=40); [m.put(ring(R, .01, 16, 5, 2.4, (0, y, 0)), 'iron', '#45444a') for R, y in ((.165, .06), (.186, .22), (.165, .38))]
+    for i, (a, b) in enumerate(((.16, .3), (.2, 2.6), (.18, 4.6))): pick(m, (a, b), (np.sin(b) * .02, .24, np.cos(b) * .02), .95)
+    m.put(tube([(.34, .0, .1), (.2, .72, -.02)], .018, 6, 2), 'wood', '#8a6a42'); m.put(box(.17, .22, .02, .01, 1).rot('x', -.3).move(.37, .06, .12), 'iron', '#8a817a', wear=1.5); m.put(lathe([(.001, 0), (.12, 0), (.16, .15), (.145, .15), (.11, .02)], 12).move(-.34, 0, .12), 'iron', '#5a5048', wear=1.4); [m.put(boxuv(chip(ball(.06, 3), RR(i + 9), (.1,) * 3, 5, .6, .95)).move(-.34 + r_, .15, .12 + q_), 'rock', '#6d6056', col2='#f0b83a', pat=lambda V: np.clip(noise3(V, 16) * 3 - .9, 0, 1), crease=20) for i, (r_, q_) in enumerate(((.03, .03), (-.05, .02), (.0, -.05)))]; return m
+def vein(seed=0):
+    """a shoulder of rock split by a seam of gold that still shines"""
+    r = RR(seed + 1040); m = Prop(f'vein{seed}')
+    for i in range(5):
+        k = r.uniform(.45, .85) * (1.25 if i == 0 else 1); a = i * 1.9; d = 0 if i == 0 else r.uniform(.5, .8); M = boxuv(chip(ball((k * .8, k * .95, k * .7), 9, (0, 0, 0), 3), RR(seed * 9 + i), (k * 1.4, k * 1.6, k * 1.2), 13, .65, .96)).move(np.sin(a) * d, k * .42, np.cos(a) * d)
+        sm_ = lambda V, i=i: np.clip(1.25 - np.abs(noise3(V * np.array([1.2, 2.6, 1.2]), 1.7, i + seed) + .12 * np.sin(V[:, 1] * 9 + V[:, 0] * 5)) * 15, 0, 1)
+        m.put(M, 'strata', mix('#4d4f58', '#5f5a58', r.random()), crease=24, wear=1.1, dens=1.4, col2='#d8962a', pat=sm_)
+        g = M.copy() if hasattr(M, 'copy') else None
+    for i in range(6): a = i * 2.4; m.put(boxuv(chip(ball(r.uniform(.05, .1), 4), RR(i + 70), (.16,) * 3, 6, .6, .95)).move(np.sin(a) * r.uniform(.8, 1.2), .04, np.cos(a) * r.uniform(.8, 1.2)), 'gold', '#d8982c', wear=1.2, crease=20, glow=.03)
+    return m
+def hoist():
+    """three legs, a wheel and a bucket on a rope"""
+    m = Prop('hoist'); W = '#6b4c2e'; T = np.array([0, 2.3, 0]); [beam(m, (np.sin(a) * .95, 0, np.cos(a) * .95), tuple(T + np.array([np.sin(a), 0, np.cos(a)]) * .06), .12, .12, W) for a in (0, 2.09, 4.19)]
+    m.put(ring(.16, .03, 18, 7).rot('x', PI / 2).move(0, 2.05, 0), 'iron', '#7a6a58', wear=1.4); m.put(tube([(0, 2.4, 0), (0, 2.0, 0)], .03, 6, 2), 'iron', '#4b4744'); m.put(tube([(.16, 2.05, 0), (.16, .92, 0)], .015, 5, 3), 'rope', '#b99d68'); m.put(tube([(-.16, 2.05, 0), (-.5, 1.1, .3), (-.62, .5, .42)], .015, 5, 8), 'rope', '#b99d68')
+    m.put(lathe([(.001, .42), (.17, .42), (.24, .76), (.225, .76), (.16, .47)], 14, sm=False).move(.16, 0, 0), 'planks', '#7d5634', dens=2.2, uvrot=True, wear=.9, crease=40); [m.put(ring(R, .011, 16, 5, 2.4, (.16, y, 0)), 'iron', '#45444a') for R, y in ((.185, .47), (.225, .68))]; m.put(tube([(-.06, .74, 0), (.16, .96, 0), (.38, .74, 0)], .012, 5, 8), 'iron', '#45444a')
+    r = RR(3); [m.put(boxuv(chip(ball(r.uniform(.06, .1), 4), RR(i + 20), (.15,) * 3, 6, .6, .95)).move(.16 + r.uniform(-.11, .11), .76 + r.uniform(0, .05), r.uniform(-.11, .11)), 'rock', '#5f554c', crease=20, col2='#f0b83a', pat=lambda V: np.clip(noise3(V, 16) * 3 - .7, 0, 1)) for i in range(8)]; m.put(lathe([(.42, -.04), (.42, .1), (.34, .1), (.34, -.04)], 16, sm=False).move(.16, 0, 0), 'masonry', '#5c5d66', dens=1.6); m.put(lathe([(.001, .045), (.34, .045)], 14).move(.16, 0, 0), 'plain', '#050403', wear=0); return m
+def bigcrys():
+    """the heart of the mine: a stand of amber taller than a man"""
+    r = RR(77); m = Prop('bigcrys'); m.put(boxuv(chip(ball((1.0, .34, .9), 9, (0, .05, 0)), RR(5), (1.8, .6, 1.6), 12, .7, .95)), 'rock', '#4a4a52', wear=1.2, crease=26)
+    for i in range(15):
+        a = i * 2.4; t = 0 if i == 0 else r.uniform(.25, .72); h = (2.1 if i == 0 else r.uniform(.6, 1.5) * (1.15 - t * .5)); w = h * r.uniform(.115, .15); M = lathe([(w * .7, -.1), (w, h * .16), (w * .94, h * .78), (w * .4, h * .93), (.002, h)], 6, sm=False).rot('y', r.random() * 6).rot('x', t * .95).rot('y', a).move(np.sin(a) * t * .85, .16, np.cos(a) * t * .75)
+        m.put(M, 'glaze', '#4e1f08', col2='#ff9a30', pat=lambda V, h=h: np.clip(V[:, 1] / h * 1.15 - .02, 0, 1), glow=.09 + .09 * (i % 3 == 0), wear=0, crease=20, vary=.16)
+    for i in range(12): a = i * 2.4 + 1; d = r.uniform(.8, 1.35); m.put(boxuv(chip(ball(r.uniform(.05, .13), 4), RR(i + 30), (.2,) * 3, 6, .6, .95)).move(np.sin(a) * d, .04, np.cos(a) * d), 'glaze', '#a85a18', glow=.1, wear=0, crease=20)
+    m.mark('lamp', (0, 1.0, 0)); return m
 def tunnel():
     """a hole in the rock face, propped with old beams"""
     m = Prop('tunnel'); r = RR(9)
@@ -236,6 +289,6 @@ def kcrys(): m = crys(1); m.name = 'crys1'; return m
 def stairs():
     m = Prop('stairs'); [m.put(box(2.4, .16, .4, .02, 1, (0, -i * .16, i * .34)), 'rock', '#8a929c', dens=1.3, wear=1.) for i in range(8)]; [m.put(box(.26, .4, 3.0, .03, 1).rot('x', .44).move(q * 1.3, -.42, 1.2), 'masonry', KS, dens=1.2, wear=1.) for q in (-1, 1)]; return m
 P1.PROPS.update({**{f'jungle{i}': (lambda i=i: jungle(i, 5. + .7 * i)) for i in range(3)}, 'palm0': lambda: palm(0), 'palm1': lambda: palm(1, 2.5), 'fern0': lambda: fern(0), 'fern1': lambda: fern(1, .62), 'bush2': lambda: taro(2), 'bush3': lambda: P1.bush(3, ('#2f5420', '#8fb544'), '#e8a83a'), 'lilies0': lambda: lilies(0), 'reed0': lambda: reed(0), 'idol': idol, 'ruin0': lambda: ruin(0), 'ruin1': lambda: ruin(1), 'hut': hut, 'canoe': canoe, 'jetty': jetty, 'dam': dam, 'jgate': lambda: P1.gate('jgate', '#787560', '#3a4a2a', '#24402c', '#d8a93e'),
-    **{f'stal{i}': (lambda i=i: stal(i)) for i in range(3)}, 'crys0': lambda: crys(0), 'crys1': lambda: crys(1), 'timber': frame_, 'rail': rail, 'mcart': mcart, 'ore0': lambda: ore(0), 'headframe': headframe, 'shack': shack, 'gshroom0': lambda: gshroom(0), 'tunnel': tunnel, 'mgate': lambda: P1.gate('mgate', '#625a54', '#33291f', '#3a1a12', '#e0a03a'),
+    **{f'stal{i}': (lambda i=i: stal(i)) for i in range(3)}, 'scaff': scaff, 'tools': tools, 'hoist': hoist, 'bigcrys': bigcrys, 'vein0': lambda: vein(0), 'vein1': lambda: vein(1), 'crys0': lambda: crys(0), 'crys1': lambda: crys(1), 'timber': frame_, 'rail': rail, 'mcart': mcart, 'ore0': lambda: ore(0), 'headframe': headframe, 'shack': shack, 'gshroom0': lambda: gshroom(0), 'tunnel': tunnel, 'mgate': lambda: P1.gate('mgate', '#625a54', '#33291f', '#3a1a12', '#e0a03a'),
     'town0': lambda: town('town0', seed=1), 'town1': lambda: town('town1', 1.5, 1.4, 3, '#24443c', '#c9ae88', '#6b2a1a', '#8a2a1c', 2), 'town2': lambda: town('town2', 2.2, 1.3, 2, '#4a2a22', '#d3bf9c', '#4a2418', '#2f5a4a', 3), 'lstring': lstring, 'rowlamp': rowlamp, 'slantern': slantern, 'willow0': lambda: willow(0), 'maple0': lambda: maple(0), 'maple1': lambda: maple(1), 'launcher': launcher, 'bigdrum': bigdrum, 'banner0': lambda: nobori(0), 'banner1': lambda: nobori(1), 'redbridge': redbridge, 'boat': boat, 'rgate': lambda: P1.gate('rgate', '#6d6a70', '#24302e', '#8a1f16', '#e8b04a'),
     'ktower0': lambda: ktower(0), 'ktower1': lambda: ktower(1), 'kwall': kwall, 'palace': palace, 'kgate': kgate, 'brazier': brazier, 'statue': statue, 'banner2': kbanner, 'pier': pier, 'parapet': parapet, 'rod': rod, 'snag0': lambda: snag(0), 'snag1': lambda: snag(1), 'stairs': stairs})
